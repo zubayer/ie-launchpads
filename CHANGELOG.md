@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — branch `v3/nav-icons` (2026-12-01)
+
+### Changed
+- **Side menu:** every page has a line icon next to its name, and items are spaced further apart (taller rows, a small gap between rows, more room before each group heading). The current page shows as a tinted, rounded highlight. Owner request, with a sample layout.
+
 ## Unreleased — branch `v3/menu-toggle` (2026-12-01)
 
 ### Changed

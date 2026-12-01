@@ -167,6 +167,7 @@ Owner request: the left menu stayed fixed open; it should slide in when the poin
 | Top-bar Menu button (and M) always present on wide screens: docks the menu beside the page (page padding animates) or hides it; choice saved; "Hide" / "Keep open" inside the menu | Tested | Audit at 1366 px: hidden by default, Menu docks it and the page moves to ≥ 288 px, kept after reload, M hides it and the page returns to full width, Hide returns focus to Menu, 0 axe violations docked |
 | Hover at the left edge slides the menu over the page; it slides away once the pointer is past it | Tested | Audit: edge at x = 1 opens it without moving the page; pointer at x = 900 closes it |
 | Drawer below 1024 px: Tab stays inside, Escape closes and returns focus | Tested | Audit at 900 px |
+| Menu icons (one per page, `NavIcons.tsx`, decorative) and roomier rows; the current page as a tinted pill (owner request, 2026-12-01) | Tested | `NavIcons.test.ts` fails if a menu page has no icon; audit 0 violations in all five themes |
 
 ## Known limitations
 
