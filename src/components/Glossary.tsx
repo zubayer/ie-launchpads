@@ -6,7 +6,7 @@ import { isMath, splitMath } from '../lib/inlineMath'
 import { DOMAIN_MAP } from '../content/domains'
 import { CONCEPT_ALIAS, WIKI_TERMS, wikiUrl } from '../content/wikiTerms'
 import { jobsFor } from '../content/jobs'
-import { askLinks, googleUrl, links, wiki, wikiFor, wikiSearchUrl, type WikiSummary } from '../lib/web'
+import { askLinks, googleUrl, links, wiki, wikiFor, wikiSearchUrl, type WikiDetail, type WikiSummary } from '../lib/web'
 import { search } from '../lib/search'
 import { Tex } from './ui'
 import { inlineHits, resolveInline } from '../lib/inlineTerms'
@@ -253,7 +253,7 @@ export function Linked({ text, self, max = 8 }: { text: string; self?: string; m
 }
 
 /* ---------- Web answer card (Wikipedia summary with lead image) ---------- */
-export function WikiCard({ data, loading, query, compact = false }: { data: WikiSummary | null; loading: boolean; query: string; compact?: boolean }) {
+export function WikiCard({ data, loading, query, compact = false, detail }: { data: WikiSummary | null; loading: boolean; query: string; compact?: boolean; detail?: WikiDetail | null }) {
   if (loading) return <p className="text-sm text-ink-2">Looking it up on Wikipedia…</p>
   if (!data) return (
     <p className="text-sm text-ink-2">No Wikipedia summary found for “{query}”. <a className="underline" href={googleUrl(query)} target="_blank" rel="noopener noreferrer">Search Google ↗</a></p>
@@ -263,7 +263,22 @@ export function WikiCard({ data, loading, query, compact = false }: { data: Wiki
       {data.thumb && <img src={data.thumb} alt={data.title} loading="lazy" className={`${compact ? 'max-h-36 self-start' : 'max-h-56 sm:w-56'} rounded-md border border-line bg-white object-contain`} />}
       <div className="min-w-0">
         <p className="font-semibold">{data.title}{data.desc && <span className="font-normal text-ink-2"> — {data.desc}</span>}</p>
-        <p className={`mt-1 text-[0.95rem] ${compact ? 'line-clamp-5' : ''}`}>{data.extract}</p>
+        {detail?.paras.length ? (
+          <div className="mt-1 space-y-2.5 text-[0.95rem]">
+            {detail.paras.map((p, i) => p.heading
+              ? <p key={i} className="pt-1 text-sm font-bold">{p.text}</p>
+              : <p key={i}>{p.text}</p>)}
+            {detail.cut && <p className="text-sm"><a className="font-semibold text-sblue hover:underline" href={data.url} target="_blank" rel="noopener noreferrer">Continue reading on Wikipedia ↗</a></p>}
+          </div>
+        ) : <p className={`mt-1 text-[0.95rem] ${compact ? 'line-clamp-5' : ''}`}>{data.extract}</p>}
+        {detail?.sections.length ? (
+          <div className="mt-3">
+            <p className="text-xs font-bold text-ink-2">In the full article</p>
+            <ul className="mt-1 flex flex-wrap gap-1.5">
+              {detail.sections.map((sct) => <li key={sct.anchor}><a className="chip hover:border-sblue hover:text-sblue" href={`${data.url}#${encodeURIComponent(sct.anchor)}`} target="_blank" rel="noopener noreferrer">{sct.title}</a></li>)}
+            </ul>
+          </div>
+        ) : null}
         <p className="mt-2 text-xs text-ink-2">Source: Wikipedia (CC BY-SA). <a className="underline" href={data.url} target="_blank" rel="noopener noreferrer">Read the full article ↗</a>{data.permalink && <> · <a className="underline" href={data.permalink} target="_blank" rel="noopener noreferrer" title="Permanent link to the exact revision shown here">Permalink to this revision ↗</a></>}</p>
       </div>
     </div>

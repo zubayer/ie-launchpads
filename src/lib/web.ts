@@ -1,5 +1,6 @@
 import type { Concept, DomainId } from '../types'
 import type { ConceptIndex } from '../content/assemble'
+import { pickSections, toParagraphs, type WikiPara, type WikiSection } from './wikiText'
 
 // Search hints keep web lookups on-topic ("Etching" alone finds the art technique).
 export const DOMAIN_HINT: Record<DomainId, string> = {
@@ -136,6 +137,33 @@ export async function wiki(opts: { title?: string; query?: string }): Promise<Wi
   mem[key] = out
   save()
   return out
+}
+
+/** More of the article for the lesson's "What Wikipedia says" card: the lead section (and, when the lead is short,
+ *  the start of the body) as paragraphs, plus the article's main sections. Two keyless requests, cached per tab. */
+export interface WikiDetail { paras: WikiPara[]; cut: boolean; sections: WikiSection[] }
+export function wikiDetail(title: string, max = 1500): Promise<WikiDetail | null> {
+  const t = q(title)
+  const api = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&redirects=1'
+  const text = async (intro: boolean) => {
+    const r = await fetch(`${api}&action=query&prop=extracts&explaintext=1&exsectionformat=wiki${intro ? '&exintro=1' : '&exchars=' + (max + 600)}&titles=${t}`)
+    if (!r.ok) return ''
+    const j = await r.json()
+    return String(j?.query?.pages?.[0]?.extract ?? '')
+  }
+  return store(`ie-wiki-detail-v1:${title}:${max}`, async () => {
+    const [lead, secs] = await Promise.allSettled([
+      text(true),
+      fetch(`${api}&action=parse&prop=sections&page=${t}`).then((r) => (r.ok ? r.json() : null)),
+    ])
+    let plain = lead.status === 'fulfilled' ? lead.value : ''
+    // A short lead leaves the card thin next to the AI answers: add the start of the article body.
+    if (plain.length < 700) plain = (await text(false).catch(() => '')) || plain
+    if (!plain.trim()) return null
+    const { paras, cut } = toParagraphs(plain, max)
+    const sections = secs.status === 'fulfilled' && secs.value?.parse?.sections ? pickSections(secs.value.parse.sections) : []
+    return { paras, cut, sections }
+  })
 }
 
 export const wikiFor = (c: ConceptIndex) => wiki(WIKI_TITLE[c.id] ? { title: WIKI_TITLE[c.id] } : { query: `${c.full || c.term} ${DOMAIN_HINT[c.domain]}` })

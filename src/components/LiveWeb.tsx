@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Concept } from '../types'
-import { DOMAIN_HINT, SE_SITE, askLinks, papers, searchName, stackQA, wikiSearch, type Paper, type QA, type WikiHit, type WikiSummary } from '../lib/web'
+import { DOMAIN_HINT, SE_SITE, askLinks, papers, searchName, stackQA, wikiDetail, wikiSearch, type Paper, type QA, type WikiDetail, type WikiHit, type WikiSummary } from '../lib/web'
 import { WikiCard } from './Glossary'
 import { AiCards } from './AiCards'
 
@@ -97,13 +97,23 @@ export function LiveWeb({ c, wiki }: { c: Concept; wiki: { data: WikiSummary | n
   const name = searchName(c)
   const query = `${c.full || c.term} ${DOMAIN_HINT[c.domain]}`
   const ask = askLinks(name)
+  // The summary arrives first; the longer lead and the section list follow, so the card matches the AI answers in depth.
+  const [detail, setDetail] = useState<WikiDetail | null>(null)
+  const title = wiki.data?.title
+  useEffect(() => {
+    setDetail(null)
+    if (!title) return
+    let live = true
+    wikiDetail(title).then((d) => { if (live) setDetail(d) }).catch(() => {})
+    return () => { live = false }
+  }, [title])
   return (
     <div>
       <p className="mb-4 text-sm text-ink-2">Fetched live when you opened this page ({ago(at)}). Only the topic name is sent to these services. Every link opens in a new tab.</p>
       <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="rounded-lg border border-line p-4">
           <p className="label mb-2">What Wikipedia says</p>
-          <WikiCard data={wiki.data} loading={wiki.loading} query={c.full || c.term} compact />
+          <WikiCard data={wiki.data} loading={wiki.loading} query={c.full || c.term} compact detail={detail} />
         </div>
         <AiCards c={c} />
       </div>
