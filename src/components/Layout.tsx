@@ -194,9 +194,12 @@ export default function Layout() {
   const clear = () => window.clearTimeout(timer.current)
   const openByHover = () => { clear(); timer.current = window.setTimeout(() => { setByHover(true); setMenu(true) }, HOVER_OPEN_MS) }
   const closeByHover = () => { clear(); if (byHover) timer.current = window.setTimeout(() => setMenu(false), HOVER_CLOSE_MS) }
+  // On a wide screen the Menu button docks the menu beside the page or hides it, so the page gets the full width;
+  // the menu still slides in over the page when the pointer rests at the left edge. On smaller screens it is a drawer.
   const toggle = (focus = true) => {
     clear()
     setByHover(false)
+    if (wide) { setSettings({ navPinned: !docked }); setMenu(false); return }
     setMenu((m) => {
       if (!m && focus) requestAnimationFrame(() => navRef.current?.querySelector<HTMLElement>('a,button')?.focus())
       return !m
@@ -213,6 +216,19 @@ export default function Layout() {
     document.addEventListener('focusin', h)
     return () => document.removeEventListener('focusin', h)
   }, [overlay])
+  // A hover-opened menu slides away once the pointer is clearly past it, even if the pointer never entered the
+  // menu itself (it can appear under a resting pointer, which fires no mouseenter until the pointer moves).
+  useEffect(() => {
+    if (!menu || !byHover) return
+    let away: number | undefined
+    const h = (e: PointerEvent) => {
+      const right = navRef.current?.getBoundingClientRect().right ?? 0
+      if (e.clientX > right + 24) away ??= window.setTimeout(() => setMenu(false), HOVER_CLOSE_MS)
+      else { window.clearTimeout(away); away = undefined }
+    }
+    document.addEventListener('pointermove', h)
+    return () => { document.removeEventListener('pointermove', h); window.clearTimeout(away) }
+  }, [menu, byHover])
   useEffect(() => {
     setMenu(false)
     window.scrollTo(0, 0)
@@ -228,7 +244,7 @@ export default function Layout() {
       const typing = !!(e.target as HTMLElement).closest('input,textarea,select,[contenteditable="true"]')
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette(true) }
       else if (e.key === '/' && !typing) { e.preventDefault(); setPalette(true) }
-      else if (e.key.toLowerCase() === 'm' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && !docked) { e.preventDefault(); toggle() }
+      else if (e.key.toLowerCase() === 'm' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggle() }
       else if (e.key === 'Escape' && menu && !docked) close()
     }
     window.addEventListener('keydown', h)
@@ -236,7 +252,7 @@ export default function Layout() {
   })
 
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="min-h-screen">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 btn">Skip to content</a>
       {!docked && !menu && wide && canHover && (
         <div aria-hidden className="no-print fixed inset-y-0 left-0 z-40 w-2" data-testid="nav-edge" onMouseEnter={openByHover} onMouseLeave={clear} />
@@ -248,7 +264,7 @@ export default function Layout() {
         aria-label="Site menu"
         onMouseEnter={clear}
         onMouseLeave={closeByHover}
-        className={`no-print z-40 w-72 shrink-0 border-r border-line bg-sheet transition-transform duration-200 ease-out motion-reduce:transition-none ${docked ? 'sticky top-0 h-screen' : `fixed inset-y-0 left-0 ${menu ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}`}
+        className={`no-print fixed inset-y-0 left-0 z-40 w-72 border-r border-line bg-sheet transition-transform duration-200 ease-out motion-reduce:transition-none ${shown ? 'translate-x-0' : '-translate-x-full'} ${overlay ? 'shadow-xl' : ''}`}
       >
         <div className="flex h-full flex-col">
           <div className="flex items-start justify-between gap-2 px-5 pb-4 pt-5">
@@ -257,9 +273,9 @@ export default function Layout() {
               <span className="mt-1 block text-sm text-ink-2">Coursework to job offer</span>
             </NavLink>
             {wide ? (
-              <button type="button" className="pop-btn shrink-0" aria-pressed={pinned} onClick={() => { setSettings({ navPinned: !pinned }); setMenu(false) }}
-                title={pinned ? 'Hide the menu; it slides in from the left edge' : 'Keep the menu open on every page'}>
-                {pinned ? 'Unpin' : 'Pin'}
+              <button type="button" className="pop-btn shrink-0" aria-pressed={docked} onClick={() => { setSettings({ navPinned: !docked }); setMenu(false); if (docked) requestAnimationFrame(() => menuBtn.current?.focus()) }}
+                title={docked ? 'Hide the menu so the page uses the full width; it slides in when the pointer rests at the left edge' : 'Keep the menu open beside the page'}>
+                {docked ? 'Hide' : 'Keep open'}
               </button>
             ) : (
               <button type="button" className="pop-btn shrink-0" onClick={close} aria-label="Close menu">Close</button>
@@ -292,14 +308,13 @@ export default function Layout() {
         </div>
       </aside>
       {overlay && <div className={`no-print fixed inset-0 z-30 ${byHover ? '' : 'bg-ink/30'}`} onClick={close} aria-hidden />}
-      <div className="min-w-0 flex-1" inert={overlay && !byHover} data-testid="page">
+      <div className={`min-w-0 transition-[padding] duration-200 ease-out motion-reduce:transition-none ${docked ? 'lg:pl-72' : ''}`} inert={overlay && !byHover} data-testid="page">
         <div className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-sheet/95 px-3 py-2 backdrop-blur sm:px-6">
-          {!docked && (
-            <button ref={menuBtn} type="button" className="btn-ghost btn shrink-0 !px-3 !py-1.5" onClick={() => toggle()} aria-expanded={menu} aria-controls="site-nav"
-              title="Show the menu (M). On a computer it also slides in when the pointer rests at the left edge of the screen.">
-              Menu
-            </button>
-          )}
+          <button ref={menuBtn} type="button" className="btn-ghost btn shrink-0 !px-3 !py-1.5" onClick={() => toggle()} aria-expanded={shown} aria-controls="site-nav"
+            title={wide ? (docked ? 'Hide the menu so the page uses the full width (M)' : 'Show the menu beside the page (M). It also slides in when the pointer rests at the left edge of the screen.') : 'Show the menu (M)'}>
+            <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            Menu
+          </button>
           {!docked && <NavLink to="/" className="display hidden shrink-0 text-lg sm:block">Zubayer's Industrial Zoo</NavLink>}
           <button type="button" onClick={() => setPalette(true)} aria-label={`Search ${CONCEPTS.length} terms`}
             className="flex min-w-0 max-w-3xl flex-1 items-center justify-between gap-3 rounded-md border border-line bg-sheet px-3 py-1.5 text-left text-sm text-ink-2 hover:border-ink">

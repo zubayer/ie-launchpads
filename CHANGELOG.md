@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — branch `v3/menu-toggle` (2026-12-01)
+
+### Changed
+- **Side menu** (owner request: the menu stayed fixed open, and the Menu button should give the page the full width):
+  - The top-bar **Menu** button (or M) is always there on a computer. It docks the menu beside the page, and a second press hides it so the page takes the full width. The page slides over smoothly.
+  - Inside the menu, the Pin/Unpin button is now **Hide** / **Keep open**.
+  - When the menu is hidden, resting the pointer at the left edge still slides it in over the page. It now also slides away when the pointer moves past it, even if the pointer never entered the menu.
+  - Below 1024 px the menu is a drawer, as before.
+
 ## Unreleased — branch `v3/display-themes` (2026-11-28)
 
 ### Added
