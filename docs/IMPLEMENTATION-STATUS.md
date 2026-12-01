@@ -168,6 +168,15 @@ Owner request: the left menu stayed fixed open; it should slide in when the poin
 | Hover at the left edge slides the menu over the page; it slides away once the pointer is past it | Tested | Audit: edge at x = 1 opens it without moving the page; pointer at x = 900 closes it |
 | Drawer below 1024 px: Tab stays inside, Escape closes and returns focus | Tested | Audit at 900 px |
 
+## Longer Wikipedia card in Live from the web (branch `v3/wiki-longer`, 2026-12-01)
+
+Owner request: the Wikipedia card was far shorter than the AI cards next to it.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Lead section as paragraphs (≈1,500 characters, sentence-end cut; body start added when the lead is under 700 characters), formula markup stripped, "Continue reading", and main-section links | Tested | `wikiText.test.ts` (math stripping with nested braces, sentence cuts, headings kept only with text, budget, section filtering); audit with synthetic Wikipedia responses: ≥ 4 paragraphs, ≤ 1,600 characters, no "References" link, 0 axe violations |
+| Requests: MediaWiki `prop=extracts` (lead, or `exchars` when short) and `action=parse&prop=sections`, keyless, CORS `origin=*`, cached in sessionStorage | Implemented | Not exercised against live Wikipedia in CI (the audit blocks external requests) |
+
 ## Known limitations
 
 - Review statuses on Lean, Quality, automation and OR lessons are AI-assisted; treat `source-checked` as "a source was matched", not expert review.

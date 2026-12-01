@@ -379,6 +379,29 @@ try {
   }
   await page.close()
 } catch (e) { failures++; console.log(`✗ display settings: ${e.message}`) }
+// Owner request (2026-12-01): the Wikipedia card in "Live from the web" was a few lines next to long AI answers. It now
+// shows the article's lead (up to ~1,500 characters) and its main sections. Wikipedia is served SYNTHETIC text here.
+try {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce' })
+  await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort())
+  const lead = ['Synthetic lead one. It has two sentences.', 'Synthetic lead two, a little longer, so the card has several paragraphs.', 'Synthetic lead three.'].join('\n\n') + '\n\n== History ==\n' + 'Synthetic body text. '.repeat(120)
+  await page.route(/en\.wikipedia\.org\/api\/rest_v1\/page\/summary/, (r) => r.fulfill({ json: { type: 'standard', title: 'Synthetic article', extract: 'One-line summary.', content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Synthetic' } } } }))
+  await page.route(/en\.wikipedia\.org\/w\/api\.php.*prop=extracts/, (r) => r.fulfill({ json: { query: { pages: [{ extract: lead }] } } }))
+  await page.route(/en\.wikipedia\.org\/w\/api\.php.*action=parse/, (r) => r.fulfill({ json: { parse: { sections: [{ line: 'History', anchor: 'History', toclevel: 1 }, { line: 'References', anchor: 'References', toclevel: 1 }] } } }))
+  await page.goto(`${BASE}?wiki=1#/c/lean.takt-time`)
+  const card = page.locator('#live')
+  await card.getByText('In the full article').waitFor({ timeout: 6000 })
+  const paras = await card.locator('p').filter({ hasText: /^Synthetic/ }).count()
+  if (paras < 4) throw new Error(`the Wikipedia card shows ${paras} paragraphs, expected the lead and the start of the body`)
+  if (!(await card.getByRole('link', { name: 'Continue reading on Wikipedia ↗' }).isVisible())) throw new Error('a cut article does not offer "Continue reading"')
+  if (await card.getByRole('link', { name: 'References' }).count()) throw new Error('reference lists should not be offered as sections')
+  const len = await card.evaluate((el) => [...el.querySelectorAll('p')].filter((p) => p.textContent.startsWith('Synthetic')).reduce((n, p) => n + p.textContent.length, 0))
+  if (len > 1600) throw new Error(`the Wikipedia card is ${len} characters, over its 1,500 budget`)
+  await page.addScriptTag({ content: axe })
+  const v = await page.evaluate(async () => (await window.axe.run(document.getElementById('live'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => `${x.id} ${x.nodes[0]?.target}`))
+  if (v.length) throw new Error('Wikipedia card accessibility: ' + v.join(', '))
+  await page.close()
+} catch (e) { failures++; console.log(`✗ Wikipedia card: ${e.message}`) }
 await browser.close()
 console.log(failures ? `\n${failures} problem(s) across ${routes.length} routes × 2 themes` : `✓ ${routes.length} routes × 2 themes, plus ${SAMPLE.length} sample pages × 3 more themes: no script errors, no axe WCAG 2.2 AA violations`)
 process.exit(failures ? 1 : 0)

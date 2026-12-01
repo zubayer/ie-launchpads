@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — branch `v3/wiki-longer` (2026-12-01)
+
+### Changed
+- **"What Wikipedia says" in Live from the web** used to show a few lines, much shorter than the AI cards beside it (owner request).
+  - It now shows the article's lead paragraphs, up to about 1,500 characters, cut at the end of a sentence.
+  - When the lead is short, it continues into the start of the article body, with section headings.
+  - Formula markup is removed.
+  - Underneath: "Continue reading on Wikipedia" when text was left out, and **In the full article**, a row of links to the article's main sections (reference lists skipped).
+  - The short summary still shows at once, and the longer text replaces it a moment later.
+  - Two extra keyless Wikipedia requests per lesson, cached for the browser tab.
+
 ## Unreleased — branch `v3/menu-toggle` (2026-12-01)
 
 ### Changed
