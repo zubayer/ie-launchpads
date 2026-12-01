@@ -197,20 +197,45 @@ for (const theme of ['light', 'dark']) {
     const frame = page.frameLocator('iframe[title^="PLC Ladder Lab"]')
     await frame.locator('#lad').waitFor({ timeout: 8000 })
   } catch (e) { failures++; console.log(`✗ [${theme}] PLC machine lab: ${e.message}`) }
-  // Owner decision (2026-11-26): on desktop the menu is hidden until asked for, search stays in the top bar.
+  // Owner decisions: on desktop the menu is hidden until asked for, search stays in the top bar (2026-11-26). The top-bar
+  // Menu button (or M) docks the menu beside the page and hides it again so the page uses the full width, and resting
+  // the pointer at the left edge slides it in over the page (2026-12-01). Below 1024 px it is a drawer.
   try {
     await page.setViewportSize({ width: 1366, height: 900 })
     await page.goto(`${BASE}?nav=1#/c/lean.takt-time`)
     await page.waitForSelector('#main h1')
     const navX = async () => (await page.locator('#site-nav').boundingBox()).x
+    const mainX = async () => (await page.locator('#main').boundingBox()).x
+    const menuBtn = page.getByRole('button', { name: /^Menu$/ })
     if (await navX() >= 0) throw new Error('menu is showing by default')
     if (!(await page.getByRole('button', { name: /^Search \d+ terms/ }).isVisible())) throw new Error('top search is not visible')
-    await page.keyboard.press('m'); await page.waitForTimeout(350)
-    if (await navX() !== 0) throw new Error('M did not open the menu')
+    const fullX = await mainX()
+    await menuBtn.click(); await page.waitForTimeout(350)
+    if (await navX() !== 0) throw new Error('the Menu button did not show the menu')
+    if (await mainX() < 288) throw new Error('the docked menu covers the page instead of sitting beside it')
+    if (await menuBtn.getAttribute('aria-expanded') !== 'true') throw new Error('Menu button does not report the menu as shown')
     await page.addScriptTag({ content: axe })
     const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => x.id))
-    if (v.length) throw new Error('open menu accessibility: ' + v.join(', '))
-    // Tab through the whole drawer and past its last control: focus may never land on the covered page.
+    if (v.length) throw new Error('docked menu accessibility: ' + v.join(', '))
+    await page.reload(); await page.waitForSelector('#main h1'); await page.waitForTimeout(350)
+    if (await navX() !== 0) throw new Error('the docked menu was not kept after a reload')
+    await page.keyboard.press('m'); await page.waitForTimeout(350)
+    if (await navX() >= 0) throw new Error('M did not hide the docked menu')
+    if (Math.abs((await mainX()) - fullX) > 1) throw new Error('the page did not take the full width again')
+    await page.keyboard.press('m'); await page.waitForTimeout(350)
+    await page.getByRole('button', { name: 'Hide', exact: true }).click(); await page.waitForTimeout(350)
+    if (await navX() >= 0) throw new Error('"Hide" in the menu did not hide it')
+    if (!(await menuBtn.evaluate((el) => el === document.activeElement))) throw new Error('focus did not return to the Menu button after Hide')
+    // Pointer at the left edge: the menu slides in over the page, and away again when the pointer leaves.
+    await page.mouse.move(1, 450); await page.waitForTimeout(500)
+    if (await navX() !== 0) throw new Error('resting at the left edge did not slide the menu in')
+    if (Math.abs((await mainX()) - fullX) > 1) throw new Error('the hover menu pushed the page instead of sliding over it')
+    await page.mouse.move(900, 450); await page.waitForTimeout(700)
+    if (await navX() >= 0) throw new Error('the hover menu did not slide away when the pointer left')
+    // Below 1024 px the menu is a drawer over the page: Tab stays inside it, Escape closes it and returns focus.
+    await page.setViewportSize({ width: 900, height: 900 })
+    await page.keyboard.press('m'); await page.waitForTimeout(350)
+    if (await navX() !== 0) throw new Error('M did not open the drawer')
     const links = await page.locator('#site-nav a, #site-nav button').count()
     for (let i = 0; i < links + 3; i++) {
       await page.keyboard.press('Tab')
@@ -220,12 +245,13 @@ for (const theme of ['light', 'dark']) {
         const open = nav.getBoundingClientRect().x === 0
         return !open || !a || a === document.body || nav.contains(a) ? 'ok' : (a.textContent || a.tagName).trim().slice(0, 40)
       })
-      if (where !== 'ok') throw new Error('Tab reached a control covered by the open menu: ' + where)
+      if (where !== 'ok') throw new Error('Tab reached a control covered by the open drawer: ' + where)
     }
     if (await navX() !== 0) { await page.keyboard.press('m'); await page.waitForTimeout(350) }
     await page.keyboard.press('Escape'); await page.waitForTimeout(350)
-    if (await navX() >= 0) throw new Error('Escape did not close the menu')
+    if (await navX() >= 0) throw new Error('Escape did not close the drawer')
     if (!(await page.evaluate(() => document.activeElement?.getAttribute('aria-controls') === 'site-nav'))) throw new Error('focus did not return to the Menu button')
+    await page.setViewportSize({ width: 1366, height: 900 })
   } catch (e) { failures++; console.log(`✗ [${theme}] auto-hide menu: ${e.message}`) }
   // Owner decisions (2026-11-26): live sources load without any click, and “Live from the web” is the second section
   // (the former “Quick preview” is gone).
