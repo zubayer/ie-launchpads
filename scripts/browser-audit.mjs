@@ -402,6 +402,33 @@ try {
   if (v.length) throw new Error('Wikipedia card accessibility: ' + v.join(', '))
   await page.close()
 } catch (e) { failures++; console.log(`✗ Wikipedia card: ${e.message}`) }
+
+// Owner request (2026-12-05): the engineering economics toolkit. The route sweep only sees its first tab, so open
+// every tab in both themes, check a known answer on each, and scan it with axe; a phone-width pass checks overflow.
+for (const dark of [false, true]) {
+  try {
+    const page = await browser.newPage({ viewport: dark ? { width: 390, height: 844 } : { width: 1366, height: 900 }, reducedMotion: 'reduce' })
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort())
+    await page.addInitScript((t) => {
+      try { const k = 'ie-launchpads-v2'; const s = JSON.parse(localStorage.getItem(k) || '{"state":{}}'); s.state.settings = { ...(s.state.settings || {}), theme: t }; localStorage.setItem(k, JSON.stringify(s)) } catch { /* first run */ }
+    }, dark ? 'dark' : 'light')
+    await page.goto(`${BASE}#/lab/engecon-toolkit`)
+    const expect = { 'Interest factors': '$2,505', Depreciation: '$40,000', 'IRR by interpolation': 'Exact IRR', 'Economic life': 'Economic service life' }
+    for (const [tab, text] of Object.entries(expect)) {
+      await page.getByRole('button', { name: tab, exact: true }).click()
+      await page.getByText(text).first().waitFor({ timeout: 4000 })
+      await page.addScriptTag({ content: axe })
+      const v = await page.evaluate(async () => (await window.axe.run(document.querySelector('main') || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => `${x.id} ${x.nodes[0]?.target}`))
+      if (v.length) throw new Error(`${tab}: ${v.join(', ')}`)
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+      if (wide) throw new Error(`${tab}: the page scrolls sideways`)
+    }
+    if (errors.length) throw new Error(errors.join('; '))
+    await page.close()
+  } catch (e) { failures++; console.log(`✗ Economics toolkit (${dark ? 'dark, phone' : 'light, desktop'}): ${e.message}`) }
+}
 await browser.close()
 console.log(failures ? `\n${failures} problem(s) across ${routes.length} routes × 2 themes` : `✓ ${routes.length} routes × 2 themes, plus ${SAMPLE.length} sample pages × 3 more themes: no script errors, no axe WCAG 2.2 AA violations`)
 process.exit(failures ? 1 : 0)
