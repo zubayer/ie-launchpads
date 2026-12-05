@@ -190,6 +190,18 @@ Owner request: add the interactive engineering economics tools that verdict.wiki
 | Economic service life and defender marginal cost | Tested | Each annual cost equals the annual worth of that life's own cash flows; the minimum is found; marginal cost by hand |
 | All four tabs in light (desktop) and dark (phone) themes | Audited | `browser-audit.mjs`: known answer on each tab, 0 axe WCAG 2.2 AA violations, no sideways page scroll; scrolling tables are focusable regions |
 
+## Engineering economics lessons and problem set (branch `v3/engecon-lessons`, 2026-12-05)
+
+Owner request: the lessons and practice that verdict.wiki's course has and this site lacked. Nothing was copied; all text and problems are original.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| 9 new lessons (gradients, capitalized cost, unequal lives, cost indexes and power-sizing, economic service life, MIRR, life-cycle cost, marginal and average cost, capital budgeting) | Source-checked, math-validated | Each cited section opened 2026-12-05 and matched the `supports` text; each worked example has `check.compute` and its shown value is enforced by `numeric-qa.test.ts`. Economic life and capital budgeting cite sources for the concept; the minimum-EUAC table and the combination search are our method, recomputed in tests |
+| Curriculum gaps closed: Capitalized cost, Marginal cost, Life-cycle costing, Capital investment decisions | Implemented | `curriculum.ts`; `docs/CURRICULUM-GAP-ANALYSIS.md` regenerated |
+| Problem set `/problems/engecon`: 30 problems, 8 chapters, answer check, solutions, chapter and lesson filters | Tested | `problems.test.ts`: every answer recomputed and shown; 18 answers recomputed again with `src/lib/engecon.ts` and `lib/math`; grading accepts formatted answers within 1% and rejects others |
+| Checked answers recorded as evidence | Implemented | `recordAttempt` with `dim: 'calculate'`, `provenance: 'objective'`; opening or revealing a solution records nothing |
+| Problem page and new lessons in the audit | Audited | Routes in both themes; an interaction check (empty answer refused with a message, right answer marked correct, solution opens) in light/desktop and dark/phone with 0 axe violations |
+
 ## Known limitations
 
 - Review statuses on Lean, Quality, automation and OR lessons are AI-assisted; treat `source-checked` as "a source was matched", not expert review.

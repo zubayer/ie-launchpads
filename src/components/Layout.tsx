@@ -26,6 +26,7 @@ const NAV: { group: string; items: { to: string; label: string; end?: boolean }[
   { group: 'Practice', items: [
     { to: '/review', label: 'Flashcard review' },
     { to: '/practice', label: 'Practice quiz' },
+    { to: '/problems/engecon', label: 'Eng Econ problems' },
     { to: '/pairs', label: 'Confused pairs' },
     { to: '/compare', label: 'Advanced comparison' },
     { to: '/mysteries', label: 'Factory mysteries' },

@@ -13,6 +13,7 @@ const CheatSheet = page(() => import('./pages/Browse'), 'CheatSheet')
 const Review = page(() => import('./pages/Study'), 'Review')
 const Practice = page(() => import('./pages/Study'), 'Practice')
 const Lab = page(() => import('./pages/Lab'), 'Lab')
+const Problems = page(() => import('./pages/Problems'), 'Problems')
 const LabPage = page(() => import('./pages/Lab'), 'LabPage')
 const Roles = page(() => import('./pages/Career'), 'Roles')
 const RolePage = page(() => import('./pages/Career'), 'RolePage')
@@ -74,6 +75,7 @@ export default function App() {
           <Route path="review" element={<Review />} />
           <Route path="practice" element={<Practice />} />
           <Route path="lab" element={<Lab />} />
+          <Route path="problems/:id" element={<Problems />} />
           <Route path="lab/:id" element={<LabPage />} />
           <Route path="roles" element={<Roles />} />
           <Route path="roles/:id" element={<RolePage />} />

@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — branch `v3/engecon-lessons` (2026-12-05)
+
+### Added
+- **Nine engineering economics lessons** for topics that had no page of their own (owner request, following PR #37). Each has a worked example checked in code, common mistakes, an interview question with a hint and rubric, and a cited open source:
+  - Arithmetic and geometric gradients
+  - Capitalized cost
+  - Unequal lives: common multiple and study period
+  - Cost indexes and power-sizing
+  - Economic service life
+  - MIRR (modified internal rate of return)
+  - Life-cycle cost
+  - Marginal and average cost
+  - Capital budgeting with a limited budget
+- The curriculum map now links Capitalized cost, Marginal cost, Life-cycle costing and Capital investment decisions to these lessons (they had none).
+- **Engineering economics problem set** (`/problems/engecon`): 30 original problems in eight chapters, in the order a semester course usually runs. Type an answer and press Check (it accepts "$9,979" or "12.4%"; within 1% counts), or open the step-by-step solution. Checked answers are saved as calculation evidence for the lesson. Filter by chapter; each lesson with problems links to its own.
+  - Reachable from the menu (Practice → Eng Econ problems), the Engineering Economics domain page and the lesson pages.
+- Six open sources added to the registry: *Engineering Economics: A Canadian Text* (University of Saskatchewan, CC BY 4.0), Carnegie Mellon's *Project Management for Construction* chapter 5, and four OpenStax sections (perpetuities; PI, discounted payback and MIRR; choosing between projects; short-run costs).
+
 ## Unreleased — branch `v3/engecon-toolkit` (2026-12-05)
 
 ### Added
