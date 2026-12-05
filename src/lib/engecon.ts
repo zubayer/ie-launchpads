@@ -165,15 +165,29 @@ export interface Interpolation {
   estimate: number
   /** True when NPW changes sign between the trial rates. */
   bracketed: boolean
-  /** Bisection answer for comparison (decimal), NaN if none in range. */
+  /** The root being interpolated (decimal): bisection inside [i1, i2] when they bracket one, otherwise the
+   *  first root the general solver finds; NaN if none. */
   exact: number
+}
+
+/** Bisection for NPW = 0 between two rates whose NPW values have opposite signs. */
+function rootBetween(flows: number[], a: number, b: number) {
+  let lo = Math.min(a, b), hi = Math.max(a, b)
+  let flo = npv(lo, flows)
+  for (let k = 0; k < 200; k++) {
+    const mid = (lo + hi) / 2, fm = npv(mid, flows)
+    if (flo * fm <= 0) hi = mid
+    else { lo = mid; flo = fm }
+  }
+  return (lo + hi) / 2
 }
 
 /** IRR by linear interpolation between trial rates i1 and i2 (decimals): i ≈ i1 + (i2 − i1)·NPW₁/(NPW₁ − NPW₂). */
 export function interpolateIrr(flows: number[], i1: number, i2: number): Interpolation {
   const npw1 = npv(i1, flows), npw2 = npv(i2, flows)
   const estimate = npw1 === npw2 ? NaN : i1 + ((i2 - i1) * npw1) / (npw1 - npw2)
-  return { i1, i2, npw1, npw2, estimate, bracketed: npw1 * npw2 <= 0, exact: irr(flows) }
+  const bracketed = npw1 * npw2 <= 0
+  return { i1, i2, npw1, npw2, estimate, bracketed, exact: bracketed && i1 !== i2 ? rootBetween(flows, i1, i2) : irr(flows) }
 }
 
 // ---------------------------------------------------------------- Economic service life

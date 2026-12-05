@@ -295,7 +295,7 @@ function IrrLab() {
             <Stat label={`NPW at ${r1}%`} value={money(res.npw1)} tone={res.npw1 >= 0 ? 'good' : 'bad'} />
             <Stat label={`NPW at ${r2}%`} value={money(res.npw2)} tone={res.npw2 >= 0 ? 'good' : 'bad'} />
             <Stat label="Interpolated IRR" value={Number.isFinite(res.estimate) ? pct(res.estimate) : '—'} tone={res.bracketed ? 'good' : 'warn'} />
-            <Stat label="Exact IRR (solved)" value={Number.isFinite(res.exact) ? pct(res.exact, 3) : 'none found'} />
+            <Stat label={res.bracketed ? 'Exact IRR in this bracket' : 'Exact IRR (solved)'} value={Number.isFinite(res.exact) ? pct(res.exact, 3) : 'none found'} />
           </div>
           {Number.isFinite(res.estimate) && (
             <p className="text-sm">

@@ -147,6 +147,15 @@ describe('rate of return', () => {
     const wide = interpolateIrr(flows, 0.05, 0.2)
     expect(wide.estimate).toBeGreaterThan(exact)
   })
+  it('compares with the root inside the chosen bracket when there are several (Codex review, PR #37)', () => {
+    const multi = [-100, 360, -431, 171.6] // NPW = 0 at 10%, 20% and 30%
+    const r = interpolateIrr(multi, 0.19, 0.21)
+    expect(r.bracketed).toBe(true)
+    expect(r.exact).toBeCloseTo(0.2, 9)
+    expect(Math.abs(r.estimate - r.exact)).toBeLessThan(0.001)
+    expect(interpolateIrr(multi, 0.29, 0.31).exact).toBeCloseTo(0.3, 9)
+    expect(interpolateIrr(multi, 0.09, 0.11).exact).toBeCloseTo(0.1, 9)
+  })
   it('the bracket matches a sign change found by a separate scan', () => {
     const r = bracketIrr(flows)!
     expect(pw(flows, r[0] / 100) * pw(flows, r[1] / 100)).toBeLessThan(0)
