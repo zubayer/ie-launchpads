@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — branch `v3/engecon-toolkit` (2026-12-05)
+
+### Added
+- **Engineering economics toolkit** (`/lab/engecon-toolkit`), a new lab with four tools. Owner request: add the hands-on tools that verdict.wiki's engineering economics course has; everything here is written from scratch.
+  - **Interest factors:** convert P, F, A, a gradient G or a geometric series A₁ into an equivalent P, F or A. It shows the factor chain, e.g. (A/P, 8%, 5); a cash-flow diagram of the known series and its equivalent; and all eight factors at the chosen i and n, like one row of an interest table.
+  - **Depreciation:** straight-line, sum-of-years'-digits, double declining balance (with an optional switch to straight-line) and MACRS, side by side. It shows book value over time, a year-by-year schedule with the tax saving, and the present worth of each method's tax savings at the MARR. MACRS rates come from IRS Publication 946 (2025), Table A-1.
+  - **IRR by interpolation:** the exam method. Pick two trial rates, see NPW at each, the interpolation worked out, the error against the exact IRR, and the NPW curve with the straight line between the trial points. It offers the 1% bracket, warns when the trial rates don't straddle zero, and warns when the cash flows change sign more than once (possible multiple IRRs).
+  - **Economic life:** equivalent annual cost for each number of years kept, split into capital recovery and operating cost, with the economic service life marked. A defender-versus-challenger check compares the cost of keeping the old machine one more year with the new machine's lowest annual cost.
+- IRS Publication 946 added to the source registry.
+- The Time value of money, Simple vs compound interest, After-tax cash flow and Annual worth lessons now link to the toolkit.
+
 ## Unreleased — branch `v3/wiki-longer` (2026-12-01)
 
 ### Changed

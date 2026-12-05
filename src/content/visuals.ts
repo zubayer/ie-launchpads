@@ -286,7 +286,7 @@ export const EXTRA_SIM: Record<string, string> = {
   'automation.plc': 'plc-ladder', 'automation.scan-cycle': 'plc-ladder', 'automation.no-nc': 'plc-ladder', 'automation.plc-counter': 'plc-ladder', 'semiconductor.oxidation': 'wafer-flow',
   'semiconductor.ion-implantation': 'wafer-flow', 'semiconductor.cmp': 'wafer-flow', 'semiconductor.ald': 'wafer-flow', 'semiconductor.dry-etch': 'wafer-flow', 'semiconductor.wet-etch': 'wafer-flow',
   'semiconductor.anisotropy': 'wafer-flow', 'semiconductor.wafer-sort': 'yield', 'scm.reorder-point': 'inventory', 'scm.service-level': 'inventory', 'scm.risk-pooling': 'inventory',
-  'engecon.irr': 'engecon', 'engecon.incremental': 'engecon', 'engecon.payback': 'engecon', 'engecon.marr': 'engecon', 'ergo.msd': 'niosh', 'work.normal-time': 'standard-time',
+  'engecon.irr': 'engecon', 'engecon.incremental': 'engecon', 'engecon.payback': 'engecon', 'engecon.marr': 'engecon', 'engecon.tvm': 'engecon-toolkit', 'engecon.interest': 'engecon-toolkit', 'engecon.after-tax': 'engecon-toolkit', 'engecon.annual-worth': 'engecon-toolkit', 'ergo.msd': 'niosh', 'work.normal-time': 'standard-time',
   'work.performance-rating': 'standard-time', 'work.allowances': 'standard-time', 'service.erlang-staffing': 'queueing', 'service.staffing': 'queueing', 'service.patient-flow': 'queueing',
   'scm.vmi': 'bullwhip', 'scm.cpfr': 'bullwhip', 'pm.risk-register': 'monte-carlo',
 }

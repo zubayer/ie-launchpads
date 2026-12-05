@@ -177,6 +177,19 @@ Owner request: the Wikipedia card was far shorter than the AI cards next to it.
 | Lead section as paragraphs (≈1,500 characters, sentence-end cut; body start added when the lead is under 700 characters), formula markup stripped, "Continue reading", and main-section links | Tested | `wikiText.test.ts` (math stripping with nested braces, sentence cuts, headings kept only with text, budget, section filtering); audit with synthetic Wikipedia responses: ≥ 4 paragraphs, ≤ 1,600 characters, no "References" link, 0 axe violations |
 | Requests: MediaWiki `prop=extracts` (lead, or `exchars` when short) and `action=parse&prop=sections`, keyless, CORS `origin=*`, cached in sessionStorage | Implemented | Not exercised against live Wikipedia in CI (the audit blocks external requests) |
 
+## Engineering economics toolkit (branch `v3/engecon-toolkit`, 2026-12-05)
+
+Owner request: add the interactive engineering economics tools that verdict.wiki offers. Its pages are CC BY-SA 4.0, so none of its text or problems were copied; its topic list was used as a checklist only.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Interest factors (F/P, P/F, F/A, A/F, P/A, A/P, P/G, A/G, geometric series) and P/F/A equivalence with factor chain and cash-flow diagram | Tested | `engecon.test.ts`: every factor against a brute-force sum of discounted cash flows at five (i, n) pairs, the i = 0 limits, and each conversion against the present worth of its own cash flows |
+| Depreciation schedules: SL, SYD, DDB with optional switch to SL, MACRS; book value chart; present worth of tax savings | Tested | DDB checked against a hand loop and ends at salvage; SYD totals B − S; MACRS table matches the 200%/150% declining-balance rule with half-year convention to IRS rounding, and each class sums to 100% |
+| MACRS percentages | Source-checked | IRS Publication 946 (2025), Appendix A, Table A-1, opened 2026-12-05 (`irs-pub946`) |
+| IRR by interpolation: trial rates, 1% bracket, error against the exact IRR, NPW curve, multiple-sign-change warning | Tested | Bracket contains the bisection IRR; a 1% bracket is within 0.05 percentage points; a wide bracket overestimates; sign-change counts |
+| Economic service life and defender marginal cost | Tested | Each annual cost equals the annual worth of that life's own cash flows; the minimum is found; marginal cost by hand |
+| All four tabs in light (desktop) and dark (phone) themes | Audited | `browser-audit.mjs`: known answer on each tab, 0 axe WCAG 2.2 AA violations, no sideways page scroll; scrolling tables are focusable regions |
+
 ## Known limitations
 
 - Review statuses on Lean, Quality, automation and OR lessons are AI-assisted; treat `source-checked` as "a source was matched", not expert review.

@@ -4,6 +4,11 @@ import type { SourceRecord } from '../types'
 // `checkedOn` is the date the URL was confirmed to exist with this title; it is not a claim-level review.
 const list: SourceRecord[] = [
   {
+    id: 'irs-pub946', title: 'Publication 946 (2025), How To Depreciate Property', publisher: 'Internal Revenue Service (IRS)',
+    url: 'https://www.irs.gov/publications/p946', tier: 1, kind: 'government', access: 'open', license: 'U.S. government work', checkedOn: '2026-12-05',
+    note: 'Appendix A, Table A-1: MACRS GDS percentages for 3- to 20-year property, half-year convention (page 71 of the PDF). Tax law changes yearly; check the current edition.',
+  },
+  {
     id: 'nist-handbook', title: 'NIST/SEMATECH e-Handbook of Statistical Methods', publisher: 'National Institute of Standards and Technology (NIST)',
     url: 'https://www.itl.nist.gov/div898/handbook/', tier: 1, kind: 'government', access: 'open', license: 'U.S. government work', checkedOn: '2026-11-24',
     note: 'Chapter 6 covers SPC, capability and acceptance sampling; chapter 2 covers gauge studies.',
