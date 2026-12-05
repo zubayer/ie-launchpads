@@ -1,3 +1,4 @@
+import { PROBLEM_SETS } from '../content/problems'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CONCEPTS, bySub, byDomain } from '../content'
@@ -128,6 +129,7 @@ export function DomainPage() {
           <Link className="btn" to={`/practice?d=${d.id}`}>Quiz this domain</Link>
           <Link className="btn-ghost btn" to={`/review?d=${d.id}`}>Flashcards for this domain</Link>
           <Link className="btn-ghost btn" to={`/d/${d.id}/cheatsheet`}>Printable cheat sheet</Link>
+          {PROBLEM_SETS[d.id] && <Link className="btn-ghost btn" to={`/problems/${d.id}`}>Problem set</Link>}
         </div>
       </PageHead>
       <div className="grid gap-8 lg:grid-cols-[1fr_17rem]">

@@ -28,6 +28,7 @@ import type { ConceptIndex } from '../content/assemble'
 import { useConcept } from '../content/load'
 import { LoadGate } from '../components/LoadGate'
 import { certsForLesson } from '../content/certs'
+import { ProblemLink } from '../components/ProblemLink'
 
 const EquationSymbols = lazy(()=>import('../components/EquationSymbols'))
 function SymbolDisclosure({id}:{id:string}) {
@@ -377,6 +378,7 @@ function ConceptView({ c }: { c: Concept }) {
     example: () => (
       <>
             <WorkedExample key={`${c.id}-${mode.id}`} c={c} reveal={mode.revealSteps} />
+            <ProblemLink concept={c.id} domain={c.domain} />
       </>
     ),
     real: () => (

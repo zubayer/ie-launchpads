@@ -9,6 +9,32 @@ const list: SourceRecord[] = [
     note: 'Appendix A, Table A-1: MACRS GDS percentages for 3- to 20-year property, half-year convention (page 71 of the PDF). Tax law changes yearly; check the current edition.',
   },
   {
+    id: 'usask-engecon', title: 'Engineering Economics: A Canadian Text', authors: 'B. Schmid and S. Vanderby', publisher: 'University of Saskatchewan (OpenPress.USask.Ca)',
+    url: 'https://openpress.usask.ca/engecon/', tier: 2, kind: 'academic', access: 'open', license: 'CC BY 4.0', checkedOn: '2026-12-05',
+    note: 'Open engineering economics textbook: 3.4 gradients, 5.3 analysis periods and unequal lives, 6.1 replacement and economic life, 6.2 life cycle costs.',
+  },
+  {
+    id: 'cmu-pm-cost-estimation', title: 'Project Management for Construction — Chapter 5: Cost Estimation', publisher: 'Carnegie Mellon University',
+    url: 'https://www.cmu.edu/cee/projects/PMbook/05_Cost_Estimation.html', tier: 2, kind: 'academic', access: 'open', checkedOn: '2026-12-05',
+    note: '5.4 effects of scale (exponential cost-capacity rule); 5.8–5.9 cost indices.',
+  },
+  {
+    id: 'openstax-perpetuities', title: 'Principles of Finance — 8.1 Perpetuities', publisher: 'OpenStax',
+    url: 'https://openstax.org/books/principles-finance/pages/8-1-perpetuities', tier: 2, kind: 'academic', access: 'open', license: 'CC BY 4.0', checkedOn: '2026-12-05',
+  },
+  {
+    id: 'openstax-alt-methods', title: 'Principles of Finance — 16.4 Alternative Methods (PI, discounted payback, MIRR)', publisher: 'OpenStax',
+    url: 'https://openstax.org/books/principles-finance/pages/16-4-alternative-methods', tier: 2, kind: 'academic', access: 'open', license: 'CC BY 4.0', checkedOn: '2026-12-05',
+  },
+  {
+    id: 'openstax-choosing-projects', title: 'Principles of Finance 2e — 16.5 Choosing between Projects', publisher: 'OpenStax',
+    url: 'https://openstax.org/books/principles-finance-2e/pages/16-5-choosing-between-projects', tier: 2, kind: 'academic', access: 'open', checkedOn: '2026-12-05',
+  },
+  {
+    id: 'openstax-econ-costs', title: 'Principles of Economics 2e — 7.3 Costs in the Short Run', publisher: 'OpenStax',
+    url: 'https://openstax.org/books/principles-economics-2e/pages/7-3-costs-in-the-short-run', tier: 2, kind: 'academic', access: 'open', checkedOn: '2026-12-05',
+  },
+  {
     id: 'nist-handbook', title: 'NIST/SEMATECH e-Handbook of Statistical Methods', publisher: 'National Institute of Standards and Technology (NIST)',
     url: 'https://www.itl.nist.gov/div898/handbook/', tier: 1, kind: 'government', access: 'open', license: 'U.S. government work', checkedOn: '2026-11-24',
     note: 'Chapter 6 covers SPC, capability and acceptance sampling; chapter 2 covers gauge studies.',
