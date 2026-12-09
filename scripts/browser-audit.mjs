@@ -99,35 +99,53 @@ for (const theme of ['light', 'dark']) {
     await page.getByRole('link',{name:'Terminology & symbols',exact:true}).click()
     await page.getByRole('heading',{name:'Engineering abbreviation dictionary',exact:true}).waitFor()
   } catch(e) { failures++; console.log('✗ ['+theme+'] dictionary: '+e.message) }
-  // Owner decision (2026-11-26, "Option A"): the landing page opens on three doors and a lesson preview;
-  // first-time visitors see no welcome bar, returning learners do, and the top bar holds the only search box.
-  // This page has already opened lessons above, so it is a returning learner; the first visit runs in a fresh context.
+  // Owner decision (2026-12-09): one landing page for every IE learner. No progress, streak or counts, even for a
+  // learner with saved progress; an "I'm a…" switch and an "Explore by branch" switch; the only search box is in
+  // the top bar (the landing button opens it); and "Explore" in the top bar lists every subject by branch.
   try {
     await page.setViewportSize({ width: 1366, height: 900 })
     await page.goto(`${BASE}?landing=back#/`)
-    if (await page.locator('[data-visitor="returning"]').count() !== 1) throw new Error('a learner with saved progress is not treated as returning')
-    await page.getByRole('heading', { name: 'Welcome back.' }).waitFor({ timeout: 5000 }).catch(() => { throw new Error('a returning learner does not see the welcome-back bar') })
-    const fresh = await browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce' })
-    await fresh.route(/^https?:\/\/(?!localhost)/, (r) => r.abort())
-    await fresh.addInitScript((t) => { if (!localStorage.getItem('ie-launchpads-v2')) localStorage.setItem('ie-launchpads-v2', JSON.stringify({ state: { settings: { theme: t } }, version: 4 })) }, theme)
-    const first = await fresh.newPage()
-    try {
-      await first.goto(`${BASE}?landing=first#/`)
-      await first.waitForSelector('#main h1')
-      for (const door of ['Look up a term', 'Train for a job', 'Practise hands-on']) {
-        if (!(await first.getByRole('heading', { name: door, exact: true }).isVisible())) throw new Error(`door "${door}" is missing`)
-      }
-      if (await first.locator('#main input').count()) throw new Error('a second search box is back on the landing page')
-      for (const card of ['Takt time', 'Cp / Cpk', 'NPV', 'PLC ladder logic']) {
-        if (!(await first.getByRole('link', { name: new RegExp('^' + card.replace(/[/]/g, '\\/')) }).first().isVisible())) throw new Error(`topic card "${card}" is missing`)
-      }
-      // The welcome bar loads lazily, so its absence proves nothing at a given instant; the visitor decision is synchronous.
-      if (await first.locator('[data-visitor="first"]').count() !== 1) throw new Error('a first-time visitor is treated as returning (would see the welcome-back bar)')
-      await first.getByRole('button', { name: /Search terms/ }).click()
-      await first.getByRole('dialog').waitFor({ timeout: 2000 }).catch(() => { throw new Error('"Search terms" did not open the search') })
-    } finally { await fresh.close() }
+    await page.waitForSelector('#main h1')
+    for (const gone of ['Welcome back.', 'Last 7 days', 'What brings you here today?', 'IE jobs this week']) {
+      if (await page.getByRole('heading', { name: gone }).count()) throw new Error(`"${gone}" is back on the landing page`)
+    }
+    if (await page.locator('#main input').count()) throw new Error('a second search box is back on the landing page')
+    const who = page.getByRole('group', { name: 'I’m a' })
+    await who.getByRole('button', { name: 'Job seeker' }).click()
+    if (await who.getByRole('button', { name: 'Job seeker' }).getAttribute('aria-pressed') !== 'true') throw new Error('the audience switch does not show its state')
+    await page.locator('#main').getByRole('link', { name: /^Role paths/ }).waitFor({ timeout: 2000 }).catch(() => { throw new Error('"Job seeker" does not show its tiles') })
+    await who.getByRole('button', { name: 'Working engineer' }).click()
+    await page.locator('#main').getByRole('link', { name: /^Simulators/ }).waitFor({ timeout: 2000 })
+    const branch = page.getByRole('group', { name: 'Branch' })
+    await branch.getByRole('button', { name: 'Manufacturing' }).click()
+    await page.locator('#main').getByRole('link', { name: /^Semiconductor & Wafer Fab/ }).waitFor({ timeout: 2000 }).catch(() => { throw new Error('the Manufacturing branch does not list its subjects') })
+    await page.locator('#main').getByRole('link', { name: /^Lean & Continuous Improvement/ }).click()
+    await page.waitForURL(/#\/d\/lean$/)
+    await page.goto(`${BASE}?landing=search#/`)
+    await page.getByRole('button', { name: /^Search a term/ }).click()
+    await page.getByRole('dialog').waitFor({ timeout: 2000 }).catch(() => { throw new Error('the landing search button did not open the search') })
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog').waitFor({ state: 'hidden', timeout: 2000 }).catch(() => { throw new Error('Escape did not close the search') })
+    // Explore menu: opens, lists all 22 subjects, closes on Escape with focus back on the button.
+    const explore = page.getByRole('button', { name: 'Explore', exact: true })
+    await explore.click()
+    const panel = page.getByRole('region', { name: 'Explore subjects by branch' })
+    await panel.waitFor({ timeout: 2000 })
+    if ((await panel.locator('a[href*="#/d/"]').count()) !== 22) throw new Error('the Explore menu does not list all 22 subjects')
+    await page.addScriptTag({ content: axe })
+    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => `${x.id} ${x.nodes[0]?.target}`))
+    if (v.length) throw new Error('Explore menu: ' + v.join(', '))
+    await page.keyboard.press('Escape')
+    await panel.waitFor({ state: 'hidden', timeout: 2000 })
+    if (!(await explore.evaluate((el) => el === document.activeElement))) throw new Error('focus did not return to Explore')
+    // Phone: no sideways scroll, branch tabs scroll inside their own row.
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`${BASE}?landing=phone#/`)
+    await page.waitForSelector('#main h1')
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) throw new Error('the landing page scrolls sideways on a phone')
+    await page.setViewportSize({ width: 1366, height: 900 })
   } catch (e) { failures++; console.log(`✗ [${theme}] landing page: ${e.message}`) }
-  // Owner request (2026-11-27): the jobs card replaces "How every lesson works"; a role row or "Show all open roles"
+  // Owner request (2026-11-27), moved to the Jobs page on 2026-12-09: a role row or "Show all open roles"
   // opens a paged job list in a dialog, which can also open as its own page. The committed data files are empty
   // until the first weekly collection, so this check serves SYNTHETIC data (labelled as such) for the two files.
   try {
@@ -139,8 +157,7 @@ for (const theme of ['light', 'dark']) {
     await page.route('**/data/jobs.json', (r) => r.fulfill({ json: snap }))
     await page.route('**/data/jobs-all.json', (r) => r.fulfill({ json: { version: 1, generated: snap.generated, postings } }))
     await page.setViewportSize({ width: 1366, height: 900 })
-    await page.goto(`${BASE}?jobs=1#/`)
-    if (await page.getByRole('heading', { name: 'How every lesson works' }).count()) throw new Error('"How every lesson works" is back on the landing page')
+    await page.goto(`${BASE}?jobs=1#/jobs`)
     // Latest postings page inside the card: 18 a page on a wide screen, with ‹ numbers › and a "More jobs" button.
     const pager = page.getByRole('navigation', { name: 'Latest postings pages' })
     await page.getByText('1–18 of 37, newest first').waitFor({ timeout: 4000 }).catch(() => { throw new Error('the card does not show 18 postings a page') })
@@ -208,7 +225,7 @@ for (const theme of ['light', 'dark']) {
     const mainX = async () => (await page.locator('#main').boundingBox()).x
     const menuBtn = page.getByRole('button', { name: /^Menu$/ })
     if (await navX() >= 0) throw new Error('menu is showing by default')
-    if (!(await page.getByRole('button', { name: /^Search \d+ terms/ }).isVisible())) throw new Error('top search is not visible')
+    if (!(await page.getByRole('button', { name: 'Search terms', exact: true }).isVisible())) throw new Error('top search is not visible')
     const fullX = await mainX()
     await menuBtn.click(); await page.waitForTimeout(350)
     if (await navX() !== 0) throw new Error('the Menu button did not show the menu')
