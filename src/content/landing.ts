@@ -88,4 +88,4 @@ export const DOMAIN_HINTS: Record<DomainId, string> = {
 }
 
 /** The one feature teaser at the foot of the landing page. */
-export const FEATURE_TEASER = { kicker: 'In Manufacturing', title: 'Build a factory line', text: 'Set each station’s cycle time and uptime, then find the bottleneck and see whether the line meets demand.', to: '/lab/factory', cta: 'Open the visual factory' }
+export const FEATURE_TEASER = { kicker: 'New in Manufacturing', title: 'Walk through a factory', text: 'Follow a part from the receiving dock to the shipping truck and see the IE ideas at work at every station.', to: '/d/manufacturing?station=receiving', cta: 'Start the walk' }

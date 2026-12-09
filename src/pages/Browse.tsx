@@ -1,5 +1,5 @@
 import { PROBLEM_SETS } from '../content/problems'
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CONCEPTS, bySub, byDomain } from '../content'
 import { DOMAINS, DOMAIN_MAP, GROUPS } from '../content/domains'
@@ -75,6 +75,9 @@ export function Directory() {
   )
 }
 
+
+// Manufacturing page only (owner request 2026-12-09).
+const FactoryWalk = lazy(() => import('../components/FactoryWalk'))
 function useDomainProgress(id: DomainId) {
   const progress = useStore((s) => s.progress)
   const cards = useStore((s) => s.cards)
@@ -132,6 +135,7 @@ export function DomainPage() {
           {PROBLEM_SETS[d.id] && <Link className="btn-ghost btn" to={`/problems/${d.id}`}>Problem set</Link>}
         </div>
       </PageHead>
+      {d.id === 'manufacturing' && <Suspense fallback={null}><FactoryWalk /></Suspense>}
       <div className="grid gap-8 lg:grid-cols-[1fr_17rem]">
         <div>
           {groups.map((g) => (

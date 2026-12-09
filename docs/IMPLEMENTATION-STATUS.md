@@ -216,6 +216,17 @@ Owner request: the landing page should be categorical, simple and interactive fo
 | Jobs card moved to `/jobs` | Implemented, audited | The jobs-list audit check now runs on `/jobs` |
 | Escape closes search before the box has focus | Fixed, audited | Audit presses Escape straight after opening and expects the dialog to close |
 
+## Walk through a factory (branch `v3/factory-walk`, 2026-12-09)
+
+Owner request: show how a factory works inside the Manufacturing content, and point the landing page at it.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Five-station walkthrough with what happens, the IE question, linked lessons and a simulator per station | Implemented, tested | `factoryWalk.test.ts`: stations in travel order; every lesson and simulator id exists; each station has a description and a question |
+| Station kept in the address; Next/Back | Implemented, audited | Audit: the landing teaser opens `?station=receiving`, a station button and Next change the station and the address |
+| Content | Illustrative | General descriptions of a machining-and-assembly plant; no statistics or company data |
+| Phone and accessibility | Audited | Audit route plus interaction check in light/desktop and dark/phone: 0 axe violations, no sideways scroll |
+
 ## Known limitations
 
 - Review statuses on Lean, Quality, automation and OR lessons are AI-assisted; treat `source-checked` as "a source was matched", not expert review.
