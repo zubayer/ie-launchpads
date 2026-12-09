@@ -138,6 +138,13 @@ for (const theme of ['light', 'dark']) {
     await page.keyboard.press('Escape')
     await panel.waitFor({ state: 'hidden', timeout: 2000 })
     if (!(await explore.evaluate((el) => el === document.activeElement))) throw new Error('focus did not return to Explore')
+    // Codex review on PR #39: at narrower laptop widths the panel ran off the right edge.
+    await page.setViewportSize({ width: 1024, height: 768 })
+    await explore.click()
+    const box = await panel.boundingBox()
+    if (box.x < 0 || box.x + box.width > 1024) throw new Error(`the Explore panel runs off screen at 1024 px (${Math.round(box.x)}–${Math.round(box.x + box.width)})`)
+    await page.keyboard.press('Escape')
+    await page.setViewportSize({ width: 1366, height: 900 })
     // Phone: no sideways scroll, branch tabs scroll inside their own row.
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`${BASE}?landing=phone#/`)
