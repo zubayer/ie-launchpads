@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — branch `v3/landing-explore` (2026-12-09)
+
+### Changed
+- **New landing page** (owner request: one simple, categorical front door for every IE learner, from first-year student to working engineer, with no tracking or counts):
+  - A short headline, a search button that opens the top-bar search, and six popular lessons as chips.
+  - **"I’m a…"** switch: *Student* (look up a term, course map, problem sets, formula library), *Job seeker* (role paths, interview prep, open IE jobs, certifications) and *Working engineer* (simulators, economics toolkit, shop-floor cases, tools and software). The choice isn’t saved.
+  - **"Explore by branch"**: all 22 subjects grouped into six branches (Core IE, Analytics, Manufacturing, Management, People and places, Career), each with an icon and a short hint.
+  - One feature card at the foot: the visual factory.
+- **Removed from the landing page:** the welcome-back panel (progress ring, streak, lessons opened), the 512/15/37 count cards, the sample lesson cards, the domain, feature, role and lab sections, and the jobs card. Progress, plans and role paths are still in the menu.
+- The weekly **IE jobs card** now sits at the top of the **Jobs** page.
+- **"Explore"** button in the top bar (laptop width and wider): every subject by branch, one click from any page. Its panel stays inside the screen at every width (Codex review).
+- The top search no longer shows the lesson count. The first menu item is renamed from Today to Home.
+
+### Fixed
+- Escape now closes the search right after it opens; before, it only worked once the cursor had reached the search box.
+
 ## Unreleased — branch `v3/engecon-lessons` (2026-12-05)
 
 ### Added

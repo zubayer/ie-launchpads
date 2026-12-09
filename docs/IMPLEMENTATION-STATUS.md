@@ -202,6 +202,20 @@ Owner request: the lessons and practice that verdict.wiki's course has and this 
 | Checked answers recorded as evidence | Implemented | `recordAttempt` with `dim: 'calculate'`, `provenance: 'objective'`; opening or revealing a solution records nothing |
 | Problem page and new lessons in the audit | Audited | Routes in both themes; an interaction check (empty answer refused with a message, right answer marked correct, solution opens) in light/desktop and dark/phone with 0 axe violations |
 
+## Landing page for every IE learner (branch `v3/landing-explore`, 2026-12-09)
+
+Owner request: the landing page should be categorical, simple and interactive for freshmen, job seekers and working engineers, without progress tracking or counts.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Hero with search button and popular lessons | Implemented, tested | `landing.test.ts`: every popular chip is a real lesson |
+| "I’m a…" switch with four tiles per audience | Implemented, tested | `landing.test.ts`: three audiences, four tiles each, every link is a router path; audit switches audiences and checks the tiles |
+| "Explore by branch" with all 22 subjects | Implemented, tested | `landing.test.ts`: branches cover every subject exactly once and every subject has a hint; audit opens a branch and follows a subject link |
+| Explore menu in the top bar (1024 px and wider) | Implemented, audited | Audit: lists 22 subjects, 0 axe violations, Escape closes it and returns focus, panel stays inside the screen at 1024 px (Codex review on PR #39) |
+| Welcome-back panel, counts, sample cards and extra sections removed from the landing page | Implemented, audited | Audit fails if "Welcome back.", "Last 7 days", "What brings you here today?" or the jobs card return, even for a learner with saved progress |
+| Jobs card moved to `/jobs` | Implemented, audited | The jobs-list audit check now runs on `/jobs` |
+| Escape closes search before the box has focus | Fixed, audited | Audit presses Escape straight after opening and expects the dialog to close |
+
 ## Known limitations
 
 - Review statuses on Lean, Quality, automation and OR lessons are AI-assisted; treat `source-checked` as "a source was matched", not expert review.

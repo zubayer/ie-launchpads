@@ -8,9 +8,10 @@ import { googleUrl, wiki, wikiSearchUrl } from '../lib/web'
 import { SelectionLookup, WikiCard, useWiki } from './Glossary'
 import { v1Href } from '../lib/version'
 import DisplayMenu, { useDisplay } from './DisplayMenu'
+import ExploreMenu from './ExploreMenu'
 
 const NAV: { group: string; items: { to: string; label: string; end?: boolean }[] }[] = [
-  { group: '', items: [{ to: '/', label: 'Today', end: true }] },
+  { group: '', items: [{ to: '/', label: 'Home', end: true }] },
   { group: 'Learn', items: [
     { to: '/paths', label: 'Guided pathways' },
     { to: '/directory', label: 'A–Z directory' },
@@ -94,6 +95,13 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
       setTimeout(() => ref.current?.focus(), 10)
     }
   }, [open])
+  // Escape closes the search even before the box has focus (it is focused a moment after opening).
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !ref.current?.contains(document.activeElement)) onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
   if (!open) return null
   const go = (id: string) => {
     onClose()
@@ -124,7 +132,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
               else if (q.trim()) { openGoogle(q.trim()); setWebQ(q.trim()) }
             }
           }}
-          placeholder={`Search ${CONCEPTS.length} terms: FMEA, takt time, Cpk, etching…`}
+          placeholder="Search terms: FMEA, takt time, Cpk, etching…"
           className="w-full border-b border-line bg-transparent px-4 py-4 text-lg outline-none"
           aria-label="Search"
         />
@@ -317,9 +325,10 @@ export default function Layout() {
             Menu
           </button>
           {!docked && <NavLink to="/" className="display hidden shrink-0 text-lg sm:block">Zubayer's Industrial Zoo</NavLink>}
-          <button type="button" onClick={() => setPalette(true)} aria-label={`Search ${CONCEPTS.length} terms`}
+          <ExploreMenu />
+          <button type="button" onClick={() => setPalette(true)} aria-label="Search terms"
             className="flex min-w-0 max-w-3xl flex-1 items-center justify-between gap-3 rounded-md border border-line bg-sheet px-3 py-1.5 text-left text-sm text-ink-2 hover:border-ink">
-            <span className="truncate">Search {CONCEPTS.length} terms: FMEA, takt time, Cpk…</span>
+            <span className="truncate">Search terms: FMEA, takt time, Cpk…</span>
             <kbd className="hidden rounded border border-line px-1.5 text-xs sm:inline">/</kbd>
           </button>
           <DisplayMenu />
