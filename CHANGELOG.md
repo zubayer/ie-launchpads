@@ -21,7 +21,7 @@
   - One feature card at the foot: the visual factory.
 - **Removed from the landing page:** the welcome-back panel (progress ring, streak, lessons opened), the 512/15/37 count cards, the sample lesson cards, the domain, feature, role and lab sections, and the jobs card. Progress, plans and role paths are still in the menu.
 - The weekly **IE jobs card** now sits at the top of the **Jobs** page.
-- **"Explore"** button in the top bar (tablet and wider): every subject by branch, one click from any page.
+- **"Explore"** button in the top bar (laptop width and wider): every subject by branch, one click from any page. Its panel stays inside the screen at every width (Codex review).
 - The top search no longer shows the lesson count. The first menu item is renamed from Today to Home.
 
 ### Fixed

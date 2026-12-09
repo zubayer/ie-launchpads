@@ -6,7 +6,8 @@ import { LandingIcon } from './LandingIcons'
 
 /**
  * "Explore" in the top bar (owner decision 2026-12-09): every subject, grouped by branch, one click from any page.
- * Shown from tablet width up; on phones the menu drawer's Domains link does the same job.
+ * Shown from laptop width (1024 px) up, where the top bar has room for it; below that the menu's Domains link
+ * does the same job. The panel is fixed to the viewport (with side margins) so it never runs off screen.
  */
 export default function ExploreMenu() {
   const [open, setOpen] = useState(false)
@@ -27,14 +28,14 @@ export default function ExploreMenu() {
   }, [open])
 
   return (
-    <div className="relative hidden shrink-0 md:block">
+    <div className="hidden shrink-0 lg:block">
       <button ref={btn} type="button" className="btn btn-ghost !px-3 !py-1.5" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
         <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>
         Explore
       </button>
       {open && (
         <div ref={panel} id={id} role="region" aria-label="Explore subjects by branch"
-          className="sheet absolute left-0 top-full z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-[min(56rem,calc(100vw-3rem))] overflow-y-auto overscroll-contain rounded-xl p-5 shadow-xl">
+          className="sheet fixed inset-x-3 top-[3.75rem] z-50 mx-auto max-h-[calc(100dvh-4.5rem)] max-w-[56rem] overflow-y-auto overscroll-contain rounded-xl p-5 shadow-xl">
           <div className="grid gap-x-6 gap-y-5 md:grid-cols-2 lg:grid-cols-3">
             {BRANCHES.map((b) => (
               <section key={b.group} aria-label={b.label}>
