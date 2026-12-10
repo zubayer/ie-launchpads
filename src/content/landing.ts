@@ -18,7 +18,8 @@ export const POPULAR: { id: string; label: string }[] = [
 ]
 
 export type AudienceId = 'student' | 'seeker' | 'pro'
-export interface AudienceTile { title: string; hint: string; icon: string; to?: string; search?: true }
+/** A tile leads to a page (`to`), opens the search (`search`) or jumps to a section of the landing page (`jump`). */
+export interface AudienceTile { title: string; hint: string; icon: string; to?: string; search?: true; jump?: 'open-roles' }
 export interface Audience { id: AudienceId; label: string; lead: string; tiles: AudienceTile[] }
 
 export const AUDIENCES: Audience[] = [
@@ -32,11 +33,11 @@ export const AUDIENCES: Audience[] = [
     ],
   },
   {
-    id: 'seeker', label: 'Job seeker', lead: 'Internships and your first IE job. Open roles are collected every Monday.',
+    id: 'seeker', label: 'Job seeker', lead: 'Internships and your first IE job',
     tiles: [
       { title: 'Role paths', hint: 'IE roles, lesson by lesson', icon: 'route', to: '/roles' },
       { title: 'Interview prep', hint: 'Questions with model answers', icon: 'interview', to: '/interview' },
-      { title: 'Career subject', hint: 'Job search, interviewing', icon: 'career', to: '/d/career' },
+      { title: 'Open IE jobs', hint: 'Search this week’s roles below', icon: 'briefcase', jump: 'open-roles' },
       { title: 'Certifications', hint: 'Which one to take next', icon: 'cert', to: '/certifications' },
     ],
   },
@@ -49,6 +50,16 @@ export const AUDIENCES: Audience[] = [
       { title: 'Tools and software', hint: 'Excel, Minitab, PLCs and more', icon: 'tools', to: '/tools' },
     ],
   },
+]
+
+/** The Career box: everything in the menu's Career section, plus the Career subject (owner request 2026-12-09). */
+export const CAREER_LINKS: AudienceTile[] = [
+  { title: 'IE subway map', hint: 'How IE roles and skills connect', icon: 'map', to: '/subway' },
+  { title: 'Role paths', hint: 'IE roles, lesson by lesson', icon: 'route', to: '/roles' },
+  { title: 'Interview prep', hint: 'Questions with model answers', icon: 'interview', to: '/interview' },
+  { title: 'Open IE roles', hint: 'Search this week’s jobs below', icon: 'briefcase', jump: 'open-roles' },
+  { title: 'Certifications', hint: 'Which one to take next', icon: 'cert', to: '/certifications' },
+  { title: 'Professional practice', hint: 'Ethics, A3 thinking, resumes, STAR stories', icon: 'career', to: '/d/career' },
 ]
 
 /** Branch tabs, in display order, with the short label shown on the tab. */

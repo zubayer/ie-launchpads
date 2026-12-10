@@ -238,6 +238,16 @@ Owner request: the job search, role filters and postings built earlier should be
 | Job data on hosts without the collection step (Netlify) | Implemented, tested | `jobsData.test.ts`: local file used when it has jobs; empty placeholder falls back to the published GitHub Pages file; placeholder kept when offline; missing both fails; GitHub Pages never fetches itself |
 | Published data source | Verified | Latest GitHub Pages deploy log: USAJOBS (series 0896) ✓, 418 open roles listed |
 
+## Career box and open roles on the landing page (branch `v3/landing-career-jobs`, 2026-12-09)
+
+Owner request: the menu's Career section as its own box on the landing page, and the open IE roles with search and back/forward paging at the bottom.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Career box with every Career menu item plus the Career subject | Implemented, tested | `landing.test.ts`: the box links exactly /subway, /roles, /interview, /certifications and /d/career, plus one jump to the job list, and every link is a route; audit checks the links |
+| Open IE roles list at the foot of the landing page | Implemented, audited | Audit (synthetic data, phone): Job seeker's Open IE jobs tile moves focus to the list; Next → shows 11–20 of 37, ← Previous returns to 1–10; search and a role filter work; 0 axe violations; no sideways scroll |
+| Job seeker panel from #41 removed | Implemented | One job search per page; the full list keeps the "updated" date label (Codex P2 on #41 no longer applies) |
+
 ## Known limitations
 
 - Review statuses on Lean, Quality, automation and OR lessons are AI-assisted; treat `source-checked` as "a source was matched", not expert review.

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — branch `v3/landing-career-jobs` (2026-12-09)
+
+### Changed
+- **Career box on the landing page** (owner request). A separate box, in the Career subject's colour, with everything in the menu's Career section: IE subway map, Role paths, Interview prep, Open IE roles and Certifications, plus the Professional practice subject.
+- **Open IE roles at the foot of the landing page.** This is the full job list:
+  - role filters with counts;
+  - search by title, company, city or state (the same "Lubbock", "tex" → TX matching);
+  - ← Previous, page numbers and Next →.
+
+  It loads its data only when you scroll near it, so the top of the page stays fast.
+- **Job seeker tab:** the small jobs panel from #41 is replaced by an "Open IE jobs" tile that jumps down to the full list, so the page has one job search, not two. This also retires the panel whose date label Codex flagged on #41; the full list already says "updated" for postings dated by their last update.
+
 ## Unreleased — branch `v3/landing-jobs` (2026-12-09)
 
 ### Added

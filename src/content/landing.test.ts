@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import app from '../App.tsx?raw'
 import { CONCEPT_MAP } from './full'
 import { DOMAINS } from './domains'
-import { AUDIENCES, BRANCHES, DOMAIN_HINTS, FEATURE_TEASER, POPULAR } from './landing'
+import { AUDIENCES, BRANCHES, CAREER_LINKS, DOMAIN_HINTS, FEATURE_TEASER, POPULAR } from './landing'
 
 // Every route the landing page links to must exist in the router.
 const routes = [...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1])
@@ -20,10 +20,16 @@ describe('landing page content', () => {
     for (const a of AUDIENCES) {
       expect(a.tiles).toHaveLength(4)
       for (const t of a.tiles) {
-        expect(!!t.search !== !!t.to, `${a.id}/${t.title} needs exactly one of search or to`).toBe(true)
+        expect([t.search, t.to, t.jump].filter(Boolean), `${a.id}/${t.title} needs exactly one of search, to or jump`).toHaveLength(1)
         if (t.to) expect(routeExists(t.to), `${t.to} is not a route`).toBe(true)
       }
     }
+  })
+  it('the Career box carries every Career menu item plus the Career subject', () => {
+    const career = ['/subway', '/roles', '/interview', '/certifications', '/d/career']
+    expect(CAREER_LINKS.map((t) => t.to).filter(Boolean).sort()).toEqual([...career].sort())
+    expect(CAREER_LINKS.filter((t) => t.jump === 'open-roles')).toHaveLength(1)
+    for (const t of CAREER_LINKS) if (t.to) expect(routeExists(t.to), t.to).toBe(true)
     expect(routeExists(FEATURE_TEASER.to)).toBe(true)
   })
   it('branches cover every subject exactly once, each with a hint', () => {
