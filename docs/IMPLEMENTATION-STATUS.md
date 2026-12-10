@@ -301,3 +301,14 @@ Owner decision, option B: compact header, actions swipe sideways on phones.
 | Meta, aliases and roles as three text lines instead of chips | Tested | Browser audit on Takt time; screenshots at 402 px and 1366 px (dark theme) |
 | Six equal pill actions in one swipeable row on phones, one row on laptops | Tested | Audit: all actions share one row at 390 px, no sideways page scroll, axe clean |
 | Bookmark exposes `aria-pressed` | Implemented | ConceptPage action row |
+
+## Topic contents strip and edge-to-edge reading (branch `v3/topic-contents-strip`, 2026-12-10)
+
+Owner decision: option A (contents strip) plus edge-to-edge reading on phones. Laptops unchanged.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Sticky contents strip with position, mode and progress line (below 1024 px) | Tested | Browser audit on Takt time at 390 × 844 and 390 × 667; screenshots at 402 px |
+| Contents list: mode picker plus all sections, floats over the page, closes on pick, Escape or outside tap | Tested | Audit: fits a 667 px screen, axe clean while open, jump lands under the strip, focus returns |
+| Edge-to-edge lesson on phones, subject name above the title, first section heading for screen readers only | Tested | Audit: title within 120 px of the top bar (measured 84 px) |
+| Studio source links meet 24 px target size | Tested | Axe WCAG 2.2 target-size passes in the studio interaction check |

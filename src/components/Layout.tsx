@@ -198,6 +198,16 @@ export default function Layout() {
   const docked = wide && pinned
   const shown = docked || menu
   const timer = useRef<number | undefined>(undefined)
+  // Publish the top bar's real height (it changes with the text-size setting) so sticky strips can sit right under it.
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>('[data-topbar]')
+    if (!bar || typeof ResizeObserver === 'undefined') return
+    const set = () => document.documentElement.style.setProperty('--topbar-h', `${bar.offsetHeight}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(bar)
+    return () => ro.disconnect()
+  }, [])
   const navRef = useRef<HTMLElement>(null)
   const menuBtn = useRef<HTMLButtonElement>(null)
   const clear = () => window.clearTimeout(timer.current)

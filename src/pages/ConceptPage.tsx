@@ -21,6 +21,7 @@ import TopicStudio from '../components/TopicStudio'
 import { termMeaning, TERM_NOTES } from '../content/comparisonTerms'
 import { PAIRS } from '../content/discovery'
 import { MODES, applyMode, modeOf, type ModeId } from '../lib/modes'
+import ContentsStrip from '../components/ContentsStrip'
 import { JobsBlock, RoleLine } from '../components/Jobs'
 import { ReviewChip, SourcesBlock } from '../components/Sources'
 import { InterviewCard, TeachBackCard } from '../components/Interview'
@@ -74,8 +75,9 @@ function Block({ id, n, name, children, onSeen }: { id: string; n: number; name:
     return () => io.disconnect()
   }, [n, onSeen])
   return (
-    <section ref={ref} id={id} className="scroll-mt-20 border-t border-line py-6 first:border-t-0 first:pt-0">
-      <h2 className="mb-3 flex items-baseline gap-3"><span className="wide text-sm text-ink-2">{n + 1}</span><span className="wide text-xl">{name}</span></h2>
+    <section ref={ref} id={id} className="scroll-mt-10 border-t border-line py-6 first:border-t-0 first:pt-0 lg:scroll-mt-20">
+      {/* Phones/tablets: the first heading ("1 Keyword") is for screen readers only; the topic title already says it. */}
+      <h2 className={`mb-3 flex items-baseline gap-3 ${n === 0 ? 'max-lg:sr-only' : ''}`}><span className="wide text-sm text-ink-2">{n + 1}</span><span className="wide text-xl">{name}</span></h2>
       {children}
     </section>
   )
@@ -240,7 +242,8 @@ function ConceptView({ c }: { c: Concept }) {
       <>
           <div className="grid gap-5 md:grid-cols-[1fr_auto]">
             <div>
-              <div className="mb-3 h-1.5 w-20 rounded-sm" style={{ background: d.tape }} />
+              <Link to={`/d/${d.id}`} className="mb-2 block text-sm text-ink-2 hover:text-ink lg:hidden">{d.name}</Link>
+              <div className="mb-3 h-1.5 w-20 rounded-sm max-lg:hidden" style={{ background: d.tape }} />
               <h1 className="display text-4xl sm:text-5xl">{c.term}</h1>
               {termMeaning(c) && <p className="wide mt-2 text-lg text-ink-2">{termMeaning(c)}</p>}
               {TERM_NOTES[c.id]?.note && <p className="mt-2 max-w-2xl text-sm text-ink-2">{TERM_NOTES[c.id].note}</p>}
@@ -471,7 +474,8 @@ function ConceptView({ c }: { c: Concept }) {
 
   return (
     <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-10">
-      <nav aria-label="Concept layers" className="no-print mb-6 lg:mb-0">
+      <ContentsStrip layers={layers} active={active} reached={deepest} tape={d.tape} modeId={mode.id} modeName={mode.name} modeBlurb={mode.blurb} onMode={changeMode} />
+      <nav aria-label="Concept layers" className="no-print hidden lg:block">
         <div className="lg:sticky lg:top-8">
           <Link to={`/d/${d.id}`} className="text-sm text-ink-2 hover:text-ink">{d.name}</Link>
           <label className="mt-3 block">
@@ -496,7 +500,7 @@ function ConceptView({ c }: { c: Concept }) {
         </div>
       </nav>
 
-      <article className="sheet min-w-0 rounded-lg p-5 sm:p-8">
+      <article className="sheet min-w-0 rounded-lg p-5 sm:p-8 max-sm:!border-0 max-sm:!bg-transparent max-sm:!p-0 max-sm:!shadow-none">
         {layers.map((l, i) => (
           <Block key={l.id} id={l.id} n={i} name={l.name} onSeen={onSeen}>{sections[l.id]?.()}</Block>
         ))}
