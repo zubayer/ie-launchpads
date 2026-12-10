@@ -139,6 +139,8 @@ button.answer:disabled { opacity: 1; cursor: default; }
 .btn-ghost { background: var(--color-sheet); color: var(--color-ink); border-color: var(--color-line); }
 .btn-ghost:hover { border-color: var(--color-sblue); color: var(--color-sblue); filter: none; }
 .btn-tape { background: var(--color-tape); color: #172033; border-color: #d39e00; }
+/* Topic-page action row: equal-height pills that sit in one swipeable row on phones. */
+.btn-pill { flex-shrink: 0; white-space: nowrap; border-radius: 999px; padding: .4rem .95rem; font-size: .875rem; }
 .chip { display: inline-flex; align-items: center; gap: .35rem; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; border: 1px solid var(--color-line); color: var(--color-ink-2); }
 .input { width: 100%; padding: .6rem .8rem; border-radius: 6px; border: 1px solid var(--color-line); background: var(--color-sheet); color: var(--color-ink); }
 .input:focus { border-color: var(--color-sblue); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sblue) 25%, transparent); }

@@ -4,15 +4,16 @@ import { TITLE_PATH, jobLinks, jobsFor, skillJobLinks } from '../content/jobs'
 import { useStore } from '../lib/store'
 import type { ConceptIndex } from '../content/assemble'
 
-/** Compact chips for the top of a concept page. */
-export function RoleChips({ c }: { c: ConceptIndex }) {
+/** One line for the top of a topic page: how many role paths need it, and a jump to the jobs section. */
+export function RoleLine({ c }: { c: ConceptIndex }) {
   const { paths, titles } = jobsFor(c)
-  const names = [...paths.map((p) => p.role.title), ...titles.filter((t) => !paths.some((p) => TITLE_PATH[t] === p.role.id))].slice(0, 5)
+  const names = [...paths.map((p) => p.role.title), ...titles.filter((t) => !paths.some((p) => TITLE_PATH[t] === p.role.id))]
+  if (!names.length) return null
   return (
-    <p className="mt-4 flex flex-wrap items-center gap-1.5 text-sm">
-      <span className="text-ink-2">Needed for:</span>
-      {names.map((n) => <span key={n} className="chip">{n}</span>)}
-      <a href="#jobs" onClick={(e) => { e.preventDefault(); document.getElementById('jobs')?.scrollIntoView({ behavior: 'smooth' }) }} className="text-sm font-semibold text-sblue hover:underline">See jobs</a>
+    <p className="mt-1 text-sm text-ink-2">
+      <span title={names.join(', ')}>Needed for {names.length === 1 ? names[0] : `${names.length} IE roles`}</span>
+      {' · '}
+      <a href="#jobs" onClick={(e) => { e.preventDefault(); document.getElementById('jobs')?.scrollIntoView({ behavior: 'smooth' }) }} className="font-semibold text-sblue hover:underline">See roles and jobs</a>
     </p>
   )
 }

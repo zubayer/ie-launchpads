@@ -11,7 +11,7 @@ import { LEVEL_NAME, type Concept } from '../types'
 import { useStore } from '../lib/store'
 import { makeQuestion, rng } from '../lib/quiz'
 import { links, wikiFor, type WikiSummary } from '../lib/web'
-import { StatusBadge, Tex } from '../components/ui'
+import { Tex, useStatus } from '../components/ui'
 import { QuestionCard } from '../components/Quiz'
 import { Linked } from '../components/Glossary'
 import { MiniMap, Viz } from '../components/Viz'
@@ -21,7 +21,7 @@ import TopicStudio from '../components/TopicStudio'
 import { termMeaning, TERM_NOTES } from '../content/comparisonTerms'
 import { PAIRS } from '../content/discovery'
 import { MODES, applyMode, modeOf, type ModeId } from '../lib/modes'
-import { JobsBlock, RoleChips } from '../components/Jobs'
+import { JobsBlock, RoleLine } from '../components/Jobs'
 import { ReviewChip, SourcesBlock } from '../components/Sources'
 import { InterviewCard, TeachBackCard } from '../components/Interview'
 import type { ConceptIndex } from '../content/assemble'
@@ -151,6 +151,8 @@ function InlineSim({ id }: { id: string }) {
   )
 }
 
+const STATUS_WORD = { new: 'New', learning: 'Learning', reviewing: 'Reviewing', mastered: 'Mastered' } as const
+
 export default function ConceptPage() {
   const { id = '' } = useParams()
   const idx = CONCEPT_MAP[id]
@@ -179,6 +181,7 @@ function ConceptView({ c }: { c: Concept }) {
   const addCard = useStore((s) => s.addCard)
   const inDeck = useStore((s) => !!s.cards[id])
   const bookmarked = useStore((s) => s.bookmarks.includes(id))
+  const status = useStatus(id)
   const toggleBookmark = useStore((s) => s.toggleBookmark)
   const deepest = useStore((s) => s.progress[id]?.layers ?? -1)
   const [active, setActive] = useState(0)
@@ -241,15 +244,15 @@ function ConceptView({ c }: { c: Concept }) {
               <h1 className="display text-4xl sm:text-5xl">{c.term}</h1>
               {termMeaning(c) && <p className="wide mt-2 text-lg text-ink-2">{termMeaning(c)}</p>}
               {TERM_NOTES[c.id]?.note && <p className="mt-2 max-w-2xl text-sm text-ink-2">{TERM_NOTES[c.id].note}</p>}
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <StatusBadge id={c.id} />
-                <ReviewChip c={c} />
-                <span className="chip">{LEVEL_NAME[c.level]}</span>
-                <span className="chip">{c.sub}</span>
-                {c.used?.freq && <span className="chip">In job postings: {c.used.freq}</span>}
-                {c.aka?.slice(0, 5).map((a) => <span key={a} className="chip">also: {a}</span>)}
-              </div>
-              <RoleChips c={c} />
+              {/* Compact on every screen (owner decision 2026-12-10, option B): one quiet meta line instead of a pile of chips. */}
+              <p className="mt-3 text-sm text-ink-2">
+                <ReviewChip c={c} text />
+                {' · '}{LEVEL_NAME[c.level]}{' · '}{c.sub}
+                {c.used?.freq && <>{' · '}In job postings: {c.used.freq}</>}
+                {status !== 'new' && <>{' · '}<span className="whitespace-nowrap">You: {STATUS_WORD[status]}</span></>}
+              </p>
+              {!!c.aka?.length && <p className="mt-1 text-sm text-ink-2">Also called {c.aka.slice(0, 5).join(', ')}</p>}
+              <RoleLine c={c} />
               {required.length > 0 && (
                 <p className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
                   <span className="text-ink-2">Learn first:</span>
@@ -264,16 +267,17 @@ function ConceptView({ c }: { c: Concept }) {
               </figure>
             )}
           </div>
-          <div className="no-print mt-4 flex flex-wrap gap-2">
-            <button className="btn" onClick={() => addCard(c.id)} disabled={inDeck}>{inDeck ? 'In your review deck' : 'Add to review deck'}</button>
-            <button className="btn-ghost btn" onClick={() => toggleBookmark(c.id)}>{bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
-            {PAIRS.some(p=>p.a===c.id||p.b===c.id)&&<Link className="btn-ghost btn" to={'/pairs?concept='+encodeURIComponent(c.id)}>Compare related concepts</Link>}
-            <Link className="btn-ghost btn" to={'/dictionary?concept='+encodeURIComponent(c.id)}>Terminology &amp; symbols</Link>
-            <Link className="btn-ghost btn" to={'/compare?concepts='+encodeURIComponent(c.id)}>Build comparison</Link>
-            {sim && <a className="btn-tape btn" href="#sim" onClick={(e) => { e.preventDefault(); document.getElementById('sim')?.scrollIntoView({ behavior: 'smooth' }) }}>Simulate it</a>}
+          {/* Phones: one row of equal pills that swipes sideways; wider screens wrap. */}
+          <div role="group" aria-label="Topic actions" className="no-print mt-4 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+            <button className="btn btn-pill" onClick={() => addCard(c.id)} disabled={inDeck}>{inDeck ? 'In your review deck' : 'Add to review deck'}</button>
+            {sim && <a className="btn-tape btn btn-pill" href="#sim" onClick={(e) => { e.preventDefault(); document.getElementById('sim')?.scrollIntoView({ behavior: 'smooth' }) }}>Simulate it</a>}
+            <button className="btn-ghost btn btn-pill" onClick={() => toggleBookmark(c.id)} aria-pressed={bookmarked}>{bookmarked ? 'Bookmarked' : 'Bookmark'}</button>
+            {PAIRS.some(p=>p.a===c.id||p.b===c.id)&&<Link className="btn-ghost btn btn-pill" to={'/pairs?concept='+encodeURIComponent(c.id)}>Compare related concepts</Link>}
+            <Link className="btn-ghost btn btn-pill" to={'/dictionary?concept='+encodeURIComponent(c.id)}>Terminology &amp; symbols</Link>
+            <Link className="btn-ghost btn btn-pill" to={'/compare?concepts='+encodeURIComponent(c.id)}>Build comparison</Link>
           </div>
           <details className="mt-4" open={mode.id==='full'} key={c.id+'-'+mode.id}>
-            <summary className="cursor-pointer font-semibold">Topic Intelligence Studio — explore, experiment and master</summary>
+            <summary className="cursor-pointer font-semibold"><span className="sm:hidden">Topic studio</span><span className="hidden sm:inline">Topic Intelligence Studio — explore, experiment and master</span></summary>
             <TopicStudio key={c.id} c={c} layers={layers.map(l=>l.id)} hasVisual={!!(spec||sim)} onFull={()=>changeMode('full')}/>
           </details>
           <div className="mt-3"><ExploreButtons c={c} wiki={web.data} /></div>
