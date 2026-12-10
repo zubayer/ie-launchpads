@@ -12,6 +12,7 @@
 - The top bar publishes its height as `--topbar-h`, so sticky strips line up at any text size.
 
 ### Fixed
+- Codex review on #45: the contents list now closes when keyboard focus leaves it (P1), so focus can't land on links hidden under it; and the progress line is capped at 100% when a shorter mode follows a longer one (P2), which had made the page scroll sideways.
 - Source links in the Topic studio's "Explore sources" are now at least 24 px tall (WCAG 2.2 target size).
 
 ### Tests

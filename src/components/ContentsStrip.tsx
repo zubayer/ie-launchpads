@@ -17,7 +17,8 @@ export default function ContentsStrip({ layers, active, reached, tape, modeId, m
   const btn = useRef<HTMLButtonElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const cur = layers[Math.min(active, layers.length - 1)]
-  const done = Math.max(active, reached) + 1
+  // `reached` is saved across modes, so a short mode can see an index past its own last section (Codex P2 on #45).
+  const done = Math.min(layers.length, Math.max(active, reached) + 1)
 
   useEffect(() => {
     if (!open) return
@@ -36,7 +37,7 @@ export default function ContentsStrip({ layers, active, reached, tape, modeId, m
 
   if (!cur) return null
   return (
-    <div ref={box} data-contents-strip className="no-print sticky z-10 -mx-4 -mt-6 mb-4 border-b border-line bg-paper/95 backdrop-blur sm:-mx-8 sm:-mt-10 lg:hidden" style={{ top: 'var(--topbar-h, 3.25rem)' }}>
+    <div ref={box} data-contents-strip onBlur={(e) => { if (open && !box.current?.contains(e.relatedTarget as Node | null)) setOpen(false) }} className="no-print sticky z-10 -mx-4 -mt-6 mb-4 border-b border-line bg-paper/95 backdrop-blur sm:-mx-8 sm:-mt-10 lg:hidden" style={{ top: 'var(--topbar-h, 3.25rem)' }}>
       <button ref={btn} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm sm:px-8">
         <span className="flex min-w-0 items-center gap-2">

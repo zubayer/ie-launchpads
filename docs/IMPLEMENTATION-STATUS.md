@@ -312,3 +312,4 @@ Owner decision: option A (contents strip) plus edge-to-edge reading on phones. L
 | Contents list: mode picker plus all sections, floats over the page, closes on pick, Escape or outside tap | Tested | Audit: fits a 667 px screen, axe clean while open, jump lands under the strip, focus returns |
 | Edge-to-edge lesson on phones, subject name above the title, first section heading for screen readers only | Tested | Audit: title within 120 px of the top bar (measured 84 px) |
 | Studio source links meet 24 px target size | Tested | Axe WCAG 2.2 target-size passes in the studio interaction check |
+| Contents list closes when focus leaves; progress line capped at 100% (Codex P1 and P2 on #45) | Tested | Audit: Tab out closes the list; Quick learn after a saved deep index has no sideways scroll; both checks failed on the old code |
