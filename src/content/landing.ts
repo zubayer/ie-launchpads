@@ -32,11 +32,11 @@ export const AUDIENCES: Audience[] = [
     ],
   },
   {
-    id: 'seeker', label: 'Job seeker', lead: 'Internships and your first IE job',
+    id: 'seeker', label: 'Job seeker', lead: 'Internships and your first IE job. Open roles are collected every Monday.',
     tiles: [
       { title: 'Role paths', hint: 'IE roles, lesson by lesson', icon: 'route', to: '/roles' },
       { title: 'Interview prep', hint: 'Questions with model answers', icon: 'interview', to: '/interview' },
-      { title: 'Open IE jobs', hint: 'Collected every Monday', icon: 'briefcase', to: '/jobs' },
+      { title: 'Career subject', hint: 'Job search, interviewing', icon: 'career', to: '/d/career' },
       { title: 'Certifications', hint: 'Which one to take next', icon: 'cert', to: '/certifications' },
     ],
   },

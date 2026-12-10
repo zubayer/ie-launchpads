@@ -132,6 +132,7 @@ for (const theme of ['light', 'dark']) {
     const panel = page.getByRole('region', { name: 'Explore subjects by branch' })
     await panel.waitFor({ timeout: 2000 })
     if ((await panel.locator('a[href*="#/d/"]').count()) !== 22) throw new Error('the Explore menu does not list all 22 subjects')
+    if (!(await panel.getByRole('link', { name: 'Open IE jobs' }).count())) throw new Error('the Explore menu has no link to the jobs')
     await page.addScriptTag({ content: axe })
     const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => `${x.id} ${x.nodes[0]?.target}`))
     if (v.length) throw new Error('Explore menu: ' + v.join(', '))
@@ -163,6 +164,23 @@ for (const theme of ['light', 'dark']) {
     const snap = { version: 1, generated: '2026-11-28T12:00:00Z', basis: 'collected', sources: [{ id: 'greenhouse:synthetic', name: 'Synthetic Co', url: 'https://example.com/', ok: true, count: 37 }], roles: roles.map((r) => ({ id: r, label: titles[r], count: counts[r] })), history: [{ week: '2026-11-23', basis: 'collected', counts }], latest: postings.slice(0, 10) }
     await page.route('**/data/jobs.json', (r) => r.fulfill({ json: snap }))
     await page.route('**/data/jobs-all.json', (r) => r.fulfill({ json: { version: 1, generated: snap.generated, postings } }))
+    // Owner request (2026-12-09): the Job seeker tab on the landing page shows this week's jobs: a search that
+    // hands off to /jobs, role chips with counts and the three newest postings.
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`${BASE}?jobs=0#/`)
+    await page.getByRole('group', { name: 'I’m a' }).getByRole('button', { name: 'Job seeker' }).click()
+    const panel = page.getByRole('region', { name: 'IE jobs this week' })
+    await panel.waitFor({ timeout: 4000 }).catch(() => { throw new Error('the Job seeker tab does not show this week’s jobs') })
+    await panel.getByRole('link', { name: 'Quality Engineer 8' }).waitFor({ timeout: 4000 }).catch(() => { throw new Error('the role chips do not show counts') })
+    if ((await panel.getByRole('list', { name: 'Newest postings' }).getByRole('listitem').count()) !== 3) throw new Error('the panel does not show the three newest postings')
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) throw new Error('the landing page scrolls sideways on a phone with the jobs panel open')
+    await page.addScriptTag({ content: axe })
+    const jv = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => `${x.id} ${x.nodes[0]?.target}`))
+    if (jv.length) throw new Error('landing jobs panel accessibility: ' + jv.join(', '))
+    await panel.getByLabel(/Search open IE jobs/).fill('TX')
+    await panel.getByRole('button', { name: 'Search' }).click()
+    await page.waitForURL(/#\/jobs\?q=TX$/).catch(() => { throw new Error('the landing job search did not open /jobs with the search') })
+    await page.getByText(/of 37/).first().waitFor({ timeout: 4000 })
     await page.setViewportSize({ width: 1366, height: 900 })
     await page.goto(`${BASE}?jobs=1#/jobs`)
     // Latest postings page inside the card: 18 a page on a wide screen, with ‹ numbers › and a "More jobs" button.

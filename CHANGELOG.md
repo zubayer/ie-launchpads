@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — branch `v3/landing-jobs` (2026-12-09)
+
+### Added
+- **IE jobs this week, inside the landing page's Job seeker tab** (owner request: bring back the job features he built earlier). It has three parts:
+  - A search box (title, city or state, with the same "Lubbock", "tex", "NY" matching) that opens the Jobs page with the search filled in.
+  - Role chips with this week's counts, each opening the Jobs page filtered to that role.
+  - The three newest postings and a "See all N open roles" link. The full list keeps its filters, sorting and pages.
+  - The "Open IE jobs" tile becomes "Career subject", since the panel now does that job.
+- **Explore menu:** a "Jobs and career" line with Open IE jobs, Role paths and Interview prep.
+
+### Fixed
+- **Jobs now show on the Netlify site too.** Only the GitHub Pages deploy collects jobs (with the USAJOBS key kept as a GitHub secret), so Netlify was showing the empty placeholder files. When a host's job file is empty, the app now reads the published weekly file from GitHub Pages. No key is needed on Netlify.
+
 ## Unreleased — branch `v3/factory-walk` (2026-12-09)
 
 ### Added

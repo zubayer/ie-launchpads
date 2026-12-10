@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { isSnapshot, pageWindow, paginate, trend, type RoleId, type Snapshot } from '../lib/jobsFeed'
+import { loadJobsFile } from '../lib/jobsData'
 import { JobsDialog, SOURCE_LABEL, ago, placeLabel, useAllPostings, type ListState } from './JobsBrowser'
 import type { Posting } from '../lib/jobsFeed'
 
 /*
  * "IE jobs this week": reads data/jobs.json, which the deploy workflow refreshes weekly from
  * employer careers pages and USAJOBS (scripts/fetch-jobs.mjs; Adzuna optional). Nothing is fetched from
- * job sites in the browser, so no keys are exposed and the card shows the last file when offline.
+ * job sites in the browser, so no keys are exposed and the card shows the last file when offline. Hosts that
+ * build without the collection step read the published file instead (src/lib/jobsData.ts).
  */
 
 const fmt = (d: string, opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => new Date(d.length === 10 ? d + 'T12:00:00Z' : d).toLocaleDateString('en-US', { ...opts, timeZone: 'UTC' })
@@ -17,8 +19,7 @@ export default function JobsPulse({ perPage = 18 }: { perPage?: number }) {
   const [state, setState] = useState<State>({ kind: 'loading' })
   useEffect(() => {
     let live = true
-    fetch(`${import.meta.env.BASE_URL}data/jobs.json`, { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    loadJobsFile('jobs.json')
       .then((j) => live && setState(isSnapshot(j) ? { kind: 'ready', snap: j } : { kind: 'error' }))
       .catch(() => live && setState({ kind: 'error' }))
     return () => { live = false }

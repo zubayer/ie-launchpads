@@ -227,6 +227,17 @@ Owner request: show how a factory works inside the Manufacturing content, and po
 | Content | Illustrative | General descriptions of a machining-and-assembly plant; no statistics or company data |
 | Phone and accessibility | Audited | Audit route plus interaction check in light/desktop and dark/phone: 0 axe violations, no sideways scroll |
 
+## Jobs in the new landing page (branch `v3/landing-jobs`, 2026-12-09)
+
+Owner request: the job search, role filters and postings built earlier should be part of the new landing page, and the job data from his USAJOBS key should appear everywhere.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| "IE jobs this week" panel in the Job seeker tab: search, role chips with counts, three newest postings | Implemented, audited | Audit (synthetic data, phone): panel appears on Job seeker, chip shows "Quality Engineer 8", three newest postings, no sideways scroll, 0 axe violations; searching "TX" opens `/jobs?q=TX` with the list |
+| Explore menu "Jobs and career" links | Implemented, audited | Audit checks the Open IE jobs link in the panel |
+| Job data on hosts without the collection step (Netlify) | Implemented, tested | `jobsData.test.ts`: local file used when it has jobs; empty placeholder falls back to the published GitHub Pages file; placeholder kept when offline; missing both fails; GitHub Pages never fetches itself |
+| Published data source | Verified | Latest GitHub Pages deploy log: USAJOBS (series 0896) ✓, 418 open roles listed |
+
 ## Known limitations
 
 - Review statuses on Lean, Quality, automation and OR lessons are AI-assisted; treat `source-checked` as "a source was matched", not expert review.

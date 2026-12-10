@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DOMAINS } from '../content/domains'
 import { AUDIENCES, BRANCHES, DOMAIN_HINTS, FEATURE_TEASER, POPULAR, type AudienceId, type AudienceTile } from '../content/landing'
 import { openSearch } from '../components/Layout'
 import { LandingIcon } from '../components/LandingIcons'
+
+// Loaded only when someone picks "Job seeker" (owner request 2026-12-09).
+const LandingJobs = lazy(() => import('../components/LandingJobs'))
 
 /*
  * Landing page. Owner decision (2026-12-09): one front door for every IE learner, from a first-year student to a
@@ -43,6 +46,7 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-3 text-ink-2" aria-live="polite">{audience.lead}</p>
+        {who === 'seeker' && <Suspense fallback={null}><LandingJobs /></Suspense>}
         <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {audience.tiles.map((t) => <li key={t.title}><AudienceCard t={t} /></li>)}
         </ul>
