@@ -17,12 +17,13 @@ export const reportUrl = (c: Concept) => {
   return `${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`
 }
 
-export function ReviewChip({ c }: { c: Concept }) {
+/** `text`: an inline link for the compact topic header, not a bordered chip. */
+export function ReviewChip({ c, text = false }: { c: Concept; text?: boolean }) {
   const s = STATUS_INFO[c.review?.status ?? 'draft']
   return (
     <a href="#sources" onClick={(e) => { e.preventDefault(); document.getElementById('sources')?.scrollIntoView({ behavior: 'smooth' }) }}
-      className="chip hover:underline" style={{ borderColor: s.color, color: s.color }} title={s.meaning}>
-      {s.label}
+      className={text ? 'font-semibold hover:underline' : 'chip hover:underline'} style={text ? { color: s.color } : { borderColor: s.color, color: s.color }} title={s.meaning}>
+      {text && <span aria-hidden>✓ </span>}{s.label}
     </a>
   )
 }

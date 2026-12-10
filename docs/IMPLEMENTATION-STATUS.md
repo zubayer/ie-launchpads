@@ -291,3 +291,13 @@ Owner decision, option A ("Slim bar"). Phones only; laptop layout unchanged.
 | Display control in the phone menu, panel kept inside the screen | Tested | Audit opens it from the drawer and checks its box and axe (WCAG 2.2 AA) |
 | Landing hero about ⅓ of a phone screen, no second search, one scrolling row of popular topics | Tested | Audit: hero under 45% of an 844 px screen (measured 283 px) |
 | Reduced motion respected by the "Open IE jobs" jump | Implemented | `matchMedia('(prefers-reduced-motion: reduce)')` picks an instant scroll |
+
+## Compact topic header (branch `v3/topic-header-compact`, 2026-12-10)
+
+Owner decision, option B: compact header, actions swipe sideways on phones.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Meta, aliases and roles as three text lines instead of chips | Tested | Browser audit on Takt time; screenshots at 402 px and 1366 px (dark theme) |
+| Six equal pill actions in one swipeable row on phones, one row on laptops | Tested | Audit: all actions share one row at 390 px, no sideways page scroll, axe clean |
+| Bookmark exposes `aria-pressed` | Implemented | ConceptPage action row |

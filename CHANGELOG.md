@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — branch `v3/topic-header-compact` (2026-12-10)
+
+### Changed
+- **Compact topic header** (owner decision, option B). The pile of chips under a topic's title is now three short lines of text:
+  - review status (still a link to Sources and review), level, subject, and your own status once you've started;
+  - "Also called …";
+  - "Needed for 5 IE roles · See roles and jobs" (the role names are in the tooltip and in full in the Jobs section).
+- **Topic actions in one row.** The six buttons are now equal pills. On phones they sit in one row that swipes sideways, with Add to review deck and Simulate it first; wider screens show them all in one row. Bookmark now reports its on/off state to screen readers.
+- On phones the studio heading reads "Topic studio".
+- On a 402 px phone the distance from the title to the bottom of the actions dropped from about 470 px to 193 px.
+
+### Tests
+- Audit at 390 px on Takt time: the actions stay in one row, the page doesn't scroll sideways, and the title-to-actions distance is under 340 px.
+
 ## Unreleased — branch `v3/phone-topbar` (2026-12-10)
 
 ### Changed

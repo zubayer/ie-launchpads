@@ -42,6 +42,15 @@ for (const theme of ['light', 'dark']) {
   try {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(BASE + '?studio=1#/c/lean.takt-time?mode=full')
+    // Owner decision 2026-12-10 (option B): compact header, actions in one row that swipes sideways on phones.
+    const acts = page.getByRole('group', { name: 'Topic actions' })
+    await acts.waitFor({ timeout: 5000 })
+    const tops = await acts.evaluate((el) => [...el.children].map((b) => Math.round(b.getBoundingClientRect().top)))
+    if (new Set(tops).size !== 1) throw new Error('the topic actions wrap onto more than one row on a phone')
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) throw new Error('the topic page scrolls sideways on a phone')
+    const actTop = await acts.evaluate((el) => el.getBoundingClientRect().top + scrollY)
+    const h1Top = await page.locator('#main h1').evaluate((el) => el.getBoundingClientRect().top + scrollY)
+    if (actTop - h1Top > 340) throw new Error(`the topic header is ${Math.round(actTop - h1Top)} px from title to actions on a phone`)
     const studio = page.getByRole('region', { name: 'Topic Intelligence Studio' })
     await studio.getByRole('button', { name: 'Experiment', exact: true }).click()
     await studio.getByRole('button', { name: 'Reset experiment' }).click()
