@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — branch `v3/topic-contents-strip` (2026-12-10)
+
+### Changed
+- **Contents strip on topic pages** (owner decision, option A). Below laptop width, the subject link, Learning mode box and section tabs above the lesson are replaced by one thin strip that stays under the top bar:
+  - "1 of 16 · Keyword ▾", the current mode on the right, and a progress line in the subject's colour;
+  - tapping it opens the learning-mode picker and all sections in two columns; picking a section jumps there and closes the list (Escape or a tap outside also closes it).
+  The list floats over the page, so opening and closing it never moves the content. Laptops keep the left sidebar.
+- **Edge-to-edge reading on phones** (owner decision). The lesson's outer card is gone below 640 px, the Topic studio is the only card left, and the "1 Keyword" heading above the title is kept for screen readers only. The subject name now sits just above the title.
+- On a 402 × 874 phone the title is now 84 px under the top bar (about 330 px before).
+- The top bar publishes its height as `--topbar-h`, so sticky strips line up at any text size.
+
+### Fixed
+- Codex review on #45: the contents list now closes when keyboard focus leaves it (P1), so focus can't land on links hidden under it; and the progress line is capped at 100% when a shorter mode follows a longer one (P2), which had made the page scroll sideways.
+- Source links in the Topic studio's "Explore sources" are now at least 24 px tall (WCAG 2.2 target size).
+
+### Tests
+- Audit on Takt time: the strip sits flush under the top bar; the title is within 120 px of it; on a 390 × 667 phone the open list fits the screen and passes axe; "The math" lands under the strip; Escape closes and returns focus; laptops show the sidebar, not the strip.
+
 ## Unreleased — branch `v3/topic-header-compact` (2026-12-10)
 
 ### Changed
