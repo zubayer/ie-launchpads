@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — branch `v3/phone-topbar` (2026-12-10)
+
+### Changed
+- **Phone top bar** (owner decision, option A "Slim bar"). Below 640 px the bar is now: a Home icon on the left, one wide rounded search pill ("Search takt, Cpk, FMEA…"), and Menu on the right. Home is one tap from any page; before, it took Menu → Home.
+- **Display (theme and text size) moves into the menu on phones.** In the drawer it is a full-width "Display: theme and text size" button, and its panel opens inside the drawer. Tablets and laptops keep Display in the top bar.
+- **Shorter landing hero on phones.** Smaller headline and subtitle, tighter padding, and the hero's own search button is gone (the top-bar pill is the one search). Popular topics sit in one row that scrolls sideways. On a 390 × 844 phone the hero now ends at about a third of the screen (283 px, was about 600 px).
+- Laptops look the same as before.
+
+### Fixed
+- "Open IE jobs" jumps to the list without smooth scrolling when the device asks for reduced motion. This was written for #42 but missed that merge.
+
+### Tests
+- Audit at 390 px: Home and search are in the top bar and Display is not; the hero is under 45% of the screen; Display opens from the menu inside the screen; axe finds no WCAG 2.2 AA issues with the menu and Display panel open. The landing search check now uses the top-bar search.
+
 ## Unreleased — branch `v3/landing-career-jobs` (2026-12-09)
 
 ### Changed

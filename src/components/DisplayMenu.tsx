@@ -34,7 +34,8 @@ function Swatch({ colors, device }: { colors?: [string, string, string]; device?
 }
 
 /** Top-bar button that opens colour theme and text size choices. */
-export default function DisplayMenu() {
+/** `placement="drawer"`: the phone menu's copy, with a full label and the panel opening to the right of the button. */
+export default function DisplayMenu({ placement = 'bar' }: { placement?: 'bar' | 'drawer' }) {
   const theme = useStore((s) => s.settings.theme)
   const size = useStore((s) => s.settings.textSize ?? 'standard')
   const setSettings = useStore((s) => s.setSettings)
@@ -58,16 +59,19 @@ export default function DisplayMenu() {
 
   return (
     <div className="relative shrink-0">
-      <button ref={btn} type="button" className="btn btn-ghost !px-3 !py-1.5" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
+      <button ref={btn} type="button" className={`btn btn-ghost !px-3 !py-1.5 ${placement === 'drawer' ? 'w-full !justify-start' : ''}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}
         title="Colour theme and text size">
         <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" /></svg>
-        <span className="hidden md:inline">Display</span>
-        <span className="sr-only md:hidden">Display</span>
+        {placement === 'drawer' ? <span>Display: theme and text size</span> : <>
+          <span className="hidden md:inline">Display</span>
+          <span className="sr-only md:hidden">Display</span>
+        </>}
         <span className="sr-only">: {shown.label}{theme === 'system' ? ' (matching device)' : ''}, {TEXT_SIZES.find((t) => t.id === size)!.label.toLowerCase()} text</span>
       </button>
       {open && (
         <div ref={panel} id={id} role="group" aria-label="Display settings"
-          className="sheet absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-lg p-4 shadow-xl">
+          data-display-panel
+          className={`sheet absolute ${placement === 'drawer' ? 'inset-x-0' : 'right-0 w-[min(22rem,calc(100vw-1.5rem))]'} top-full z-50 mt-2 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain rounded-lg p-4 shadow-xl`}>
           <fieldset>
             <legend className="text-sm font-bold">Colour theme</legend>
             <div className="mt-2 space-y-1">
