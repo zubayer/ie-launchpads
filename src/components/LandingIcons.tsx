@@ -28,6 +28,12 @@ const PATHS: Record<string, string> = {
   route: 'M6 19a2 2 0 1 0 0-.01M18 5a2 2 0 1 0 0-.01M6 17V10a4 4 0 0 1 4-4h6M18 7v7a4 4 0 0 1-4 4H8',
   briefcase: 'M3 8h18v12H3zM9 8V5h6v3M3 13h18',
   lab: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M10 8l6 4-6 4z',
+  // factory walkthrough stations
+  dock: 'M3 20h18M5 20v-6h14v6M8 14V9h8v5M12 3v6m-3-3l3 3 3-3',
+  gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M4.9 19.1l2.1-2.1m10-10l2.1-2.1',
+  wrench: 'M14.5 4a4.5 4.5 0 0 0 5.5 5.5L10 19.5a2 2 0 0 1-3-3L17 6.5A4.5 4.5 0 0 0 14.5 4zM4 4l4 4M3 8l2-2',
+  inspect: 'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6M7 10l2 2 4-4',
+  box: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M16 3.5l-8 4',
   // learning steps
   understand: 'M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14M16 16l5 5',
   calculate: 'M5 3h14v18H5zM8 7h8M8 11h2m3 0h3M8 15h2m3 0h3M8 18h2',

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — branch `v3/factory-walk` (2026-12-09)
+
+### Added
+- **Walk through a factory** on the Manufacturing page (owner request). An illustrative plant is shown as five stations in the order a part travels: Receiving, Machining, Assembly, Inspection, Shipping. Each station gives:
+  - what happens there;
+  - the question an industrial engineer asks there;
+  - four or five "ideas at work" linked to existing lessons (for example takt time, OEE, Cpk, order picking);
+  - a simulator to try.
+- Next/Back buttons move along the line. The chosen station is kept in the address (`/d/manufacturing?station=assembly`), so it can be linked directly. An "Across the whole plant" strip covers BOM, MRP, Theory of Constraints and WIP, with the visual factory to try.
+- The landing page's feature card now opens the walkthrough ("New in Manufacturing: Walk through a factory").
+
 ## Unreleased — branch `v3/landing-explore` (2026-12-09)
 
 ### Changed

@@ -7,7 +7,7 @@ import { AUDIENCES, BRANCHES, DOMAIN_HINTS, FEATURE_TEASER, POPULAR } from './la
 // Every route the landing page links to must exist in the router.
 const routes = [...app.matchAll(/path="([^"]+)"/g)].map((m) => m[1])
 const routeExists = (to: string) => {
-  const parts = to.replace(/^\//, '').split('/')
+  const parts = to.replace(/^\//, '').split(/[?#]/)[0].split('/')
   return routes.some((r) => { const rp = r.split('/'); return rp.length === parts.length && rp.every((x: string, i: number) => x.startsWith(':') || x === parts[i]) })
 }
 

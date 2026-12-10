@@ -13,7 +13,7 @@ const sims = [...registry.matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => `lab/${m[1
 const routes = [
   '', 'directory', 'domains', 'd/lean', 'd/lean/cheatsheet', 'c/quality.cpk', 'c/quality.cp', 'c/or.newton-raphson', 'c/engecon.npv', 'c/lean.takt-time', 'c/lean.takt-time?mode=quick', 'c/or.lp', 'c/or.branch-bound', 'c/or.mmc?mode=interview', 'formulas/mmc', 'formulas/newsvendor', 'c/safety.fmea',
   'review', 'practice', 'lab', 'roles', 'roles/quality-engineer', 'interview', 'plan', 'graph', 'progress', 'academy',
-  'curriculum', 'formulas', 'notebook', 'table', 'table?el=engecon.npv', 'chains', 'chains?chain=safety-case&step=2', 'sheets/engecon', 'method', 'formulas/oee', 'formulas/mm1', 'formulas/irr-newton', 'formulas/calibration?x=2', 'formulas/nope', 'paths', 'paths/lean-throughput', 'studio/sql', 'studio/sql/select', 'studio/sql/joins', 'studio/sql/windows', 'studio/sql/design', 'c/datasci.sql-joins', 'studio/plc', 'studio/plc/scan', 'studio/plc/nonc', 'studio/plc/sealin', 'studio/plc/timers', 'studio/plc/sequence', 'studio/plc/debug', 'studio/plc/safety', 'studio/plc/nope', 'studio/plc/lab/bottle-filler', 'studio/cad', 'studio/cad/sketch', 'studio/cad/intent', 'studio/cad/features', 'studio/cad/mates', 'studio/cad/drawings', 'studio/cad/analysis', 'studio/cad/dfx', 'c/automation.ladder-logic', 'c/automation.solidworks', 'guide', 'guide?path=root,flow,l-capacity', 'pairs', 'compare', 'compare?concepts=lean.takt-time%2Clean.cycle-time%2Clean.lead-time', 'dictionary', 'dictionary?concept=quality.cpk', 'mysteries', 'mysteries?case=beats-takt', 'subway', 'tools', 'spot-waste', 'jobs', 'jobs?role=quality&page=2', 'certifications', 'certifications/asq-cssgb', 'certifications/iise-lean-green-belt', 'certifications/ncees-fe-industrial', 'certifications/nope', 'problems/engecon', 'problems/engecon?concept=engecon.npv', 'problems/engecon?chapter=dep', 'problems/nope', 'c/engecon.gradient', 'c/engecon.capital-budgeting', 'no-such-page', ...sims,
+  'curriculum', 'formulas', 'notebook', 'table', 'table?el=engecon.npv', 'chains', 'chains?chain=safety-case&step=2', 'sheets/engecon', 'method', 'formulas/oee', 'formulas/mm1', 'formulas/irr-newton', 'formulas/calibration?x=2', 'formulas/nope', 'paths', 'paths/lean-throughput', 'studio/sql', 'studio/sql/select', 'studio/sql/joins', 'studio/sql/windows', 'studio/sql/design', 'c/datasci.sql-joins', 'studio/plc', 'studio/plc/scan', 'studio/plc/nonc', 'studio/plc/sealin', 'studio/plc/timers', 'studio/plc/sequence', 'studio/plc/debug', 'studio/plc/safety', 'studio/plc/nope', 'studio/plc/lab/bottle-filler', 'studio/cad', 'studio/cad/sketch', 'studio/cad/intent', 'studio/cad/features', 'studio/cad/mates', 'studio/cad/drawings', 'studio/cad/analysis', 'studio/cad/dfx', 'c/automation.ladder-logic', 'c/automation.solidworks', 'guide', 'guide?path=root,flow,l-capacity', 'pairs', 'compare', 'compare?concepts=lean.takt-time%2Clean.cycle-time%2Clean.lead-time', 'dictionary', 'dictionary?concept=quality.cpk', 'mysteries', 'mysteries?case=beats-takt', 'subway', 'tools', 'spot-waste', 'jobs', 'jobs?role=quality&page=2', 'certifications', 'certifications/asq-cssgb', 'certifications/iise-lean-green-belt', 'certifications/ncees-fe-industrial', 'certifications/nope', 'problems/engecon', 'problems/engecon?concept=engecon.npv', 'problems/engecon?chapter=dep', 'problems/nope', 'd/manufacturing?station=inspection', 'c/engecon.gradient', 'c/engecon.capital-budgeting', 'no-such-page', ...sims,
 ]
 
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] })
@@ -480,6 +480,36 @@ for (const theme of ['light', 'dark']) {
     if (errors.length) throw new Error(errors.join('; '))
     await page.close()
   } catch (e) { failures++; console.log(`✗ Problem set (${theme}): ${e.message}`) }
+}
+// Owner request (2026-12-09): "Walk through a factory" on the Manufacturing page. The landing teaser opens it;
+// stations switch with buttons and Next/Back, the station is kept in the address, and it passes axe on a phone.
+for (const theme of ['light', 'dark']) {
+  try {
+    const page = await browser.newPage({ viewport: theme === 'dark' ? { width: 390, height: 844 } : { width: 1366, height: 900 }, reducedMotion: 'reduce' })
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort())
+    await page.addInitScript((t) => {
+      try { const k = 'ie-launchpads-v2'; const s = JSON.parse(localStorage.getItem(k) || '{"state":{}}'); s.state.settings = { ...(s.state.settings || {}), theme: t }; localStorage.setItem(k, JSON.stringify(s)) } catch { /* first run */ }
+    }, theme)
+    await page.goto(`${BASE}#/`)
+    await page.getByRole('link', { name: /Walk through a factory/ }).click()
+    await page.waitForURL(/#\/d\/manufacturing\?station=receiving$/)
+    const walk = page.locator('#factory-walk')
+    await walk.getByRole('heading', { name: 'Receiving', level: 3 }).waitFor({ timeout: 4000 })
+    await walk.getByRole('button', { name: 'Station 3: Assembly' }).click()
+    await walk.getByRole('heading', { name: 'Assembly', level: 3 }).waitFor({ timeout: 2000 })
+    await walk.getByRole('link', { name: 'Takt time' }).waitFor({ timeout: 2000 })
+    await walk.getByRole('button', { name: 'Next: Inspection' }).click()
+    await page.waitForURL(/station=inspection$/)
+    await walk.getByRole('link', { name: 'Control chart simulator' }).waitFor({ timeout: 2000 })
+    if (theme === 'dark' && await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) throw new Error('the Manufacturing page scrolls sideways on a phone')
+    await page.addScriptTag({ content: axe })
+    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => `${x.id} ${x.nodes[0]?.target}`))
+    if (v.length) throw new Error(v.join(', '))
+    if (errors.length) throw new Error(errors.join('; '))
+    await page.close()
+  } catch (e) { failures++; console.log(`✗ Factory walk (${theme}): ${e.message}`) }
 }
 await browser.close()
 console.log(failures ? `\n${failures} problem(s) across ${routes.length} routes × 2 themes` : `✓ ${routes.length} routes × 2 themes, plus ${SAMPLE.length} sample pages × 3 more themes: no script errors, no axe WCAG 2.2 AA violations`)
