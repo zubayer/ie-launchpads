@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { loadJobsFile } from '../lib/jobsData'
 import { ROLES, filterPostings, isAllPostings, pageWindow, paginate, type AllPostings, type Posting, type RoleId } from '../lib/jobsFeed'
 
 /*
@@ -32,8 +33,7 @@ export function useAllPostings(enabled = true): AllPostings | null | 'loading' {
   const [data, setData] = useState<AllPostings | null | 'loading'>('loading')
   useEffect(() => {
     if (!enabled) return
-    cache ??= fetch(`${import.meta.env.BASE_URL}data/jobs-all.json`, { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : null)).then((j) => (isAllPostings(j) ? j : null)).catch(() => { cache = null; return null })
+    cache ??= loadJobsFile('jobs-all.json').then((j) => (isAllPostings(j) ? j : null)).catch(() => { cache = null; return null })
     let live = true
     cache.then((d) => live && setData(d))
     return () => { live = false }

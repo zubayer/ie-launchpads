@@ -56,8 +56,12 @@ export default function ExploreMenu() {
               </section>
             ))}
           </div>
-          <div className="mt-4 border-t border-line pt-3 text-sm">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3 text-sm">
             <Link to="/domains" className="font-semibold text-sblue hover:underline">All subjects</Link>
+            <span className="font-bold text-ink-2">Jobs and career:</span>
+            <Link to="/jobs" className="font-semibold text-sblue hover:underline">Open IE jobs</Link>
+            <Link to="/roles" className="font-semibold text-sblue hover:underline">Role paths</Link>
+            <Link to="/interview" className="font-semibold text-sblue hover:underline">Interview prep</Link>
           </div>
         </div>
       )}

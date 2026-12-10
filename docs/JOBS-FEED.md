@@ -42,3 +42,7 @@ The keys live only in GitHub secrets; they are never written into the site.
 ## Changing the employer list
 
 Edit `BOARDS` in `scripts/fetch-jobs.mjs`. A Greenhouse board token is the last part of `job-boards.greenhouse.io/<token>`; a Lever one is `jobs.lever.co/<token>`. A token that stops working shows as ✗ in the log and as "Not included this week" on the card.
+
+## Other hosts (Netlify)
+
+Only the GitHub Pages deploy runs `scripts/fetch-jobs.mjs` with the USAJOBS key, so other hosts (the Netlify site and its deploy previews) build with the empty placeholders in `public/data`. Since 2026-12-09 the app handles this in `src/lib/jobsData.ts`: when this host's file is empty or missing, it reads the published file from `https://zubayer.github.io/ie-launchpads/data/`, which GitHub Pages serves to other sites. No key is needed on Netlify and none reaches the browser. If the published file can't be reached (offline), the card shows the placeholder's "No postings collected yet".
