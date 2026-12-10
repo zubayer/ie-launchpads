@@ -280,3 +280,14 @@ Owner request: the menu's Career section as its own box on the landing page, and
 | Equation X-Ray | In development | On-demand selection from declared notation and selected specification/control acronyms. |
 | Advanced comparison | In development | Lazy route /compare; custom 2–4 selections, seven families, four views, three shared experiments. |
 | Release verification | In development | Tests and mobile checks added, CI and actual visual review pending. |
+
+## Phone top bar and compact hero (branch `v3/phone-topbar`, 2026-12-10)
+
+Owner decision, option A ("Slim bar"). Phones only; laptop layout unchanged.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| Home icon, search pill and Menu in the phone top bar | Tested | Browser audit at 390 × 844; screenshots checked at 390 px and 1366 px |
+| Display control in the phone menu, panel kept inside the screen | Tested | Audit opens it from the drawer and checks its box and axe (WCAG 2.2 AA) |
+| Landing hero about ⅓ of a phone screen, no second search, one scrolling row of popular topics | Tested | Audit: hero under 45% of an 844 px screen (measured 283 px) |
+| Reduced motion respected by the "Open IE jobs" jump | Implemented | `matchMedia('(prefers-reduced-motion: reduce)')` picks an instant scroll |

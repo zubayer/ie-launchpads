@@ -292,6 +292,8 @@ export default function Layout() {
           </div>
           <div className="hazard mx-5 mb-3 h-1.5 rounded-sm" aria-hidden />
           <VersionSwitch className="mx-4 mb-3" />
+          {/* On phones the theme and text-size control lives here instead of the top bar (option A). */}
+          <div className="relative mx-4 mb-3 sm:hidden"><DisplayMenu placement="drawer" /></div>
           <nav className="flex-1 overflow-y-auto px-2 pb-4" aria-label="Main">
             {NAV.map((g) => (
               <div key={g.group || 'top'} className={g.group ? 'mt-4' : ''}>
@@ -318,20 +320,28 @@ export default function Layout() {
       </aside>
       {overlay && <div className={`no-print fixed inset-0 z-30 ${byHover ? '' : 'bg-ink/30'}`} onClick={close} aria-hidden />}
       <div className={`min-w-0 transition-[padding] duration-200 ease-out motion-reduce:transition-none ${docked ? 'lg:pl-72' : ''}`} inert={overlay && !byHover} data-testid="page">
-        <div className="no-print sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-sheet/95 px-3 py-2 backdrop-blur sm:px-6">
-          <button ref={menuBtn} type="button" className="btn-ghost btn shrink-0 !px-3 !py-1.5" onClick={() => toggle()} aria-expanded={shown} aria-controls="site-nav"
+        <div data-topbar className="no-print sticky top-0 z-20 flex items-center gap-2 sm:gap-3 border-b border-line bg-sheet/95 px-3 py-2 backdrop-blur sm:px-6">
+          <button ref={menuBtn} type="button" className="btn-ghost btn order-last shrink-0 !px-2.5 !py-1.5 sm:order-none sm:!px-3" onClick={() => toggle()} aria-expanded={shown} aria-controls="site-nav"
             title={wide ? (docked ? 'Hide the menu so the page uses the full width (M)' : 'Show the menu beside the page (M). It also slides in when the pointer rests at the left edge of the screen.') : 'Show the menu (M)'}>
             <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-            Menu
+            <span className="sr-only sm:not-sr-only">Menu</span>
           </button>
+          {/* Phones (owner decision 2026-12-10, option A): Home on the left, one search pill, Menu on the right. */}
+          <span className="order-first shrink-0 sm:hidden"><NavLink to="/" end aria-label="Home" title="Home" className="btn btn-ghost !px-2.5 !py-1.5">
+            <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 11l8-7 8 7M6 9.5V20h4.5v-5h3v5H18V9.5" /></svg>
+          </NavLink></span>
           {!docked && <NavLink to="/" className="display hidden shrink-0 text-lg sm:block">Zubayer's Industrial Zoo</NavLink>}
           <ExploreMenu />
           <button type="button" onClick={() => setPalette(true)} aria-label="Search terms"
-            className="flex min-w-0 max-w-3xl flex-1 items-center justify-between gap-3 rounded-md border border-line bg-sheet px-3 py-1.5 text-left text-sm text-ink-2 hover:border-ink">
-            <span className="truncate">Search terms: FMEA, takt time, Cpk…</span>
+            className="flex min-w-0 max-w-3xl flex-1 items-center justify-between gap-2 rounded-full border border-line bg-sheet px-3.5 py-1.5 text-left text-sm text-ink-2 hover:border-ink sm:rounded-md sm:px-3">
+            <span className="flex min-w-0 items-center gap-2">
+              <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 shrink-0 sm:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+              <span className="truncate sm:hidden">Search takt, Cpk, FMEA…</span>
+              <span className="hidden truncate sm:inline">Search terms: FMEA, takt time, Cpk…</span>
+            </span>
             <kbd className="hidden rounded border border-line px-1.5 text-xs sm:inline">/</kbd>
           </button>
-          <DisplayMenu />
+          <span className="hidden sm:block"><DisplayMenu /></span>
           {!docked && <span className="hidden shrink-0 sm:block"><VersionSwitch compact /></span>}
         </div>
         <main id="main" className="mx-auto max-w-[160rem] px-4 py-6 sm:px-8 sm:py-10">

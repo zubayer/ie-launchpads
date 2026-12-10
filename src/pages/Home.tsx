@@ -11,7 +11,8 @@ const LandingOpenRoles = lazy(() => import('../components/LandingOpenRoles'))
 /** Scroll to the open-roles section and put focus on its heading (hash links are taken by the router). */
 export function jumpToOpenRoles() {
   const h = document.getElementById('open-roles-h')
-  h?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  h?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
   h?.focus({ preventScroll: true })
 }
 
@@ -32,22 +33,18 @@ export default function Home() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <section className="sheet rounded-2xl p-6 sm:p-10" aria-labelledby="hero-h">
-        <h1 id="hero-h" className="display text-[2.1rem] leading-tight sm:text-5xl">Industrial engineering, from first class to first promotion.</h1>
-        <p className="measure mt-3 text-lg text-ink-2">Every idea comes with a picture, a worked example and something to try. Start from where you are, or jump straight to a topic.</p>
-        <button type="button" onClick={openSearch}
-          className="mt-6 flex w-full max-w-2xl items-center gap-3 rounded-lg border border-line bg-paper px-4 py-3 text-left text-ink-2 hover:border-ink">
-          <LandingIcon name="understand" className="h-5 w-5" />
-          <span className="min-w-0 flex-1 truncate">Search a term: takt time, Cpk, NPV…</span>
-          <kbd className="kbd hidden sm:inline">/</kbd>
-        </button>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-ink-2">Popular:</span>
-          {POPULAR.map((p) => <Link key={p.id} to={`/c/${p.id}`} className="chip !text-sm hover:!border-ink">{p.label}</Link>)}
+      {/* Compact on phones (owner decision 2026-12-10): about a third of the screen, no second search box; the top
+          bar's search is the one search. Popular topics scroll in one row. */}
+      <section className="sheet rounded-2xl p-5 sm:p-10" aria-labelledby="hero-h">
+        <h1 id="hero-h" className="display text-[1.45rem] leading-tight sm:text-5xl">Industrial engineering, from first class to first promotion.</h1>
+        <p className="measure mt-2 text-sm text-ink-2 sm:mt-3 sm:text-lg">Every idea comes with a picture, a worked example and something to try.</p>
+        <div className="-mx-5 mt-4 flex items-center gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:mt-5 sm:flex-wrap sm:overflow-visible sm:px-0">
+          <span className="shrink-0 text-sm text-ink-2">Popular:</span>
+          {POPULAR.map((p) => <Link key={p.id} to={`/c/${p.id}`} className="chip shrink-0 !text-sm hover:!border-ink">{p.label}</Link>)}
         </div>
       </section>
 
-      <section className="mt-12" aria-labelledby="who-h">
+      <section className="mt-8 sm:mt-12" aria-labelledby="who-h">
         <h2 id="who-h" className="wide text-2xl">I’m a…</h2>
         <div role="group" aria-label="I’m a" className="mt-3 flex flex-wrap gap-2">
           {AUDIENCES.map((a) => (
