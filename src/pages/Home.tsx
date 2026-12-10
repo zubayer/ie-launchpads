@@ -11,7 +11,8 @@ const LandingOpenRoles = lazy(() => import('../components/LandingOpenRoles'))
 /** Scroll to the open-roles section and put focus on its heading (hash links are taken by the router). */
 export function jumpToOpenRoles() {
   const h = document.getElementById('open-roles-h')
-  h?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  h?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
   h?.focus({ preventScroll: true })
 }
 
