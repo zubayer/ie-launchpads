@@ -1,18 +1,28 @@
 import { Suspense, lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DOMAINS } from '../content/domains'
-import { AUDIENCES, BRANCHES, DOMAIN_HINTS, FEATURE_TEASER, POPULAR, type AudienceId, type AudienceTile } from '../content/landing'
+import { AUDIENCES, BRANCHES, CAREER_LINKS, DOMAIN_HINTS, FEATURE_TEASER, POPULAR, type AudienceId, type AudienceTile } from '../content/landing'
 import { openSearch } from '../components/Layout'
 import { LandingIcon } from '../components/LandingIcons'
 
-// Loaded only when someone picks "Job seeker" (owner request 2026-12-09).
-const LandingJobs = lazy(() => import('../components/LandingJobs'))
+// The full open-roles list at the foot of the page (owner request 2026-12-09); its data loads near the screen.
+const LandingOpenRoles = lazy(() => import('../components/LandingOpenRoles'))
+
+/** Scroll to the open-roles section and put focus on its heading (hash links are taken by the router). */
+export function jumpToOpenRoles() {
+  const h = document.getElementById('open-roles-h')
+  h?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  h?.focus({ preventScroll: true })
+}
 
 /*
  * Landing page. Owner decision (2026-12-09): one front door for every IE learner, from a first-year student to a
  * working engineer. No progress, streaks, plans or counts here; those stay one tap away in the menu. Two choices
  * do the sorting: "I'm a…" (why you are here) and "Explore by branch" (what you want to learn). Neither is saved.
  */
+
+/** The Career box takes the Career subject's own colour, so it reads as one family with that subject. */
+const CAREER_TAPE = DOMAINS.find((d) => d.id === 'career')!.tape
 
 export default function Home() {
   const [who, setWho] = useState<AudienceId>('student')
@@ -46,7 +56,6 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-3 text-ink-2" aria-live="polite">{audience.lead}</p>
-        {who === 'seeker' && <Suspense fallback={null}><LandingJobs /></Suspense>}
         <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {audience.tiles.map((t) => <li key={t.title}><AudienceCard t={t} /></li>)}
         </ul>
@@ -81,6 +90,20 @@ export default function Home() {
         </ul>
       </section>
 
+      <section className="mt-12 rounded-2xl border-2 p-5 sm:p-8" aria-labelledby="career-h"
+        style={{ borderColor: `color-mix(in srgb, ${CAREER_TAPE} 45%, transparent)`, background: `color-mix(in srgb, ${CAREER_TAPE} 7%, transparent)` }}>
+        <div className="flex items-start gap-3">
+          <span style={{ color: `color-mix(in srgb, ${CAREER_TAPE} 75%, var(--color-ink))` }}><LandingIcon name="career" className="h-8 w-8 shrink-0" /></span>
+          <div>
+            <h2 id="career-h" className="wide text-2xl">Career</h2>
+            <p className="mt-1 text-ink-2">From your first internship search to your next certification.</p>
+          </div>
+        </div>
+        <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
+          {CAREER_LINKS.map((t) => <li key={t.title}><AudienceCard t={t} /></li>)}
+        </ul>
+      </section>
+
       <section className="mt-12" aria-labelledby="teaser-h">
         <Link to={FEATURE_TEASER.to} className="sheet flex flex-col gap-4 rounded-2xl p-6 hover:border-sblue sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <span className="flex items-start gap-4">
@@ -93,6 +116,12 @@ export default function Home() {
           </span>
           <span className="shrink-0 font-semibold text-sblue">{FEATURE_TEASER.cta}</span>
         </Link>
+      </section>
+
+      <section className="sheet mt-12 rounded-2xl p-5 sm:p-8" aria-labelledby="open-roles-h">
+        <h2 id="open-roles-h" tabIndex={-1} className="wide scroll-mt-20 text-2xl outline-none">Open IE roles</h2>
+        <p className="measure mt-1 mb-4 text-ink-2">Industrial, quality, continuous-improvement, manufacturing and planning roles from employer careers pages and USAJOBS, collected every Monday. Filter by role or search a title, company, city or state.</p>
+        <Suspense fallback={<p className="text-sm text-ink-2">Loading the job list…</p>}><LandingOpenRoles /></Suspense>
       </section>
     </div>
   )
@@ -107,7 +136,7 @@ function AudienceCard({ t }: { t: AudienceTile }) {
     </>
   )
   const cls = 'sheet flex h-full w-full flex-col items-start rounded-xl p-4 text-left hover:border-sblue'
-  return t.search
-    ? <button type="button" onClick={openSearch} className={cls}>{body}</button>
-    : <Link to={t.to!} className={cls}>{body}</Link>
+  if (t.search) return <button type="button" onClick={openSearch} className={cls}>{body}</button>
+  if (t.jump) return <button type="button" onClick={jumpToOpenRoles} className={cls}>{body}</button>
+  return <Link to={t.to!} className={cls}>{body}</Link>
 }
