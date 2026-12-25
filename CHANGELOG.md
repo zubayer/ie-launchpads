@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — branch `v3/ecocalc-links` (2026-12-24)
+
+### Added
+- **EcoCalc Studio links** (owner request). EcoCalc is Zubayer's separate engineering economics workspace (repo `zubayer/ecocalc`, live at https://ecocalc-jkqo.vercel.app). IE Launchpad links out to it in a new tab; nothing from that repo is copied or changed.
+  - 26 engineering economics topics get a "Full calculator" card at the top of Learn more, deep-linked to the matching EcoCalc tool (for example IRR → `/calculators/investment-irr`, MACRS → `/tax`). All 8 Applied-level topics are covered. Topics with no real match (sunk cost, cost estimation, cost indexes, marginal cost) have no card.
+  - Topics with a built-in simulator also get a one-line link under it.
+  - Both engineering economics labs (Cash flow, NPV and IRR; Engineering economics toolkit) end with "Go further in EcoCalc Studio": six workspaces plus a link to the home page. A chip in the page header jumps there.
+- `src/content/ecocalc.ts` holds the URL, EcoCalc's routes and calculator IDs (read from its repo on 2026-12-24), and the topic-to-tool map.
+
+### Tests
+- Unit: every mapped topic exists in engineering economics; every link uses a real EcoCalc route or calculator ID; every Applied/Advanced topic is mapped.
+- Audit: the IRR card and simulator line link to the right URL with `target="_blank"` and `rel="noopener"`; no card on a non-economics topic; the toolkit section has 7 EcoCalc links, the chip jumps to it, and axe passes.
+
 ## Unreleased — branch `v3/topic-contents-strip` (2026-12-10)
 
 ### Changed

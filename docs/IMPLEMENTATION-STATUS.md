@@ -313,3 +313,14 @@ Owner decision: option A (contents strip) plus edge-to-edge reading on phones. L
 | Edge-to-edge lesson on phones, subject name above the title, first section heading for screen readers only | Tested | Audit: title within 120 px of the top bar (measured 84 px) |
 | Studio source links meet 24 px target size | Tested | Axe WCAG 2.2 target-size passes in the studio interaction check |
 | Contents list closes when focus leaves; progress line capped at 100% (Codex P1 and P2 on #45) | Tested | Audit: Tab out closes the list; Quick learn after a saved deep index has no sideways scroll; both checks failed on the old code |
+
+## EcoCalc Studio links (branch `v3/ecocalc-links`, 2026-12-24)
+
+Owner request: link the advanced engineering economics sections to EcoCalc Studio (https://ecocalc-jkqo.vercel.app) without changing the EcoCalc repo.
+
+| Feature | Status | Evidence |
+|---|---|---|
+| "Full calculator" card on 26 engineering economics topics, deep-linked per topic, all Applied-level topics covered | Tested | `src/content/ecocalc.test.ts`; audit on IRR; screenshot at 402 px |
+| One-line EcoCalc link under built-in simulators | Tested | Audit on IRR's Simulate it section |
+| "Go further in EcoCalc Studio" section on both engineering economics labs, with a header chip that jumps to it | Tested | Audit on the toolkit: 7 links, new tab, jump, axe clean; screenshot at 1366 px |
+| Deep links load on the live site (Vercel rewrite) | Verified | Fetched `/calculators/investment-irr` on 2026-12-24: EcoCalc app page, not a 404 |
