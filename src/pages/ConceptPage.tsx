@@ -22,6 +22,7 @@ import { termMeaning, TERM_NOTES } from '../content/comparisonTerms'
 import { PAIRS } from '../content/discovery'
 import { MODES, applyMode, modeOf, type ModeId } from '../lib/modes'
 import ContentsStrip from '../components/ContentsStrip'
+import { EcoCalcCard, EcoCalcLine } from '../components/EcoCalcLink'
 import { JobsBlock, RoleLine } from '../components/Jobs'
 import { ReviewChip, SourcesBlock } from '../components/Sources'
 import { InterviewCard, TeachBackCard } from '../components/Interview'
@@ -421,6 +422,7 @@ function ConceptView({ c }: { c: Concept }) {
     sim: () => (
       <>
             <InlineSim key={sim!.id} id={sim!.id} />
+            <EcoCalcLine conceptId={c.id} />
       </>
     ),
     try: () => (
@@ -453,6 +455,7 @@ function ConceptView({ c }: { c: Concept }) {
     ),
     more: () => (
       <>
+          <EcoCalcCard conceptId={c.id} />
           <p className="label mb-2">Search further (opens a new tab)</p>
           <ExploreButtons c={c} big wiki={web.data} />
           {near.length > 0 && (

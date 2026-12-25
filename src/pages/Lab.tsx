@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { EcoCalcWorkspaces } from '../components/EcoCalcLink'
 import { Link, useParams } from 'react-router-dom'
 import { SIM_META } from '../sims/registry'
 import { CONCEPT_MAP } from '../content'
@@ -39,11 +40,13 @@ export function LabPage() {
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
           <Link to={`/d/${d.id}`} className="chip hover:border-ink">{d.name}</Link>
           {s.concepts.filter((c) => CONCEPT_MAP[c]).map((c) => <Link key={c} to={`/c/${c}`} className="chip hover:border-ink">Card: {CONCEPT_MAP[c].term}</Link>)}
+          {s.domain === 'engecon' && <a href="#ecocalc-h" onClick={(e) => { e.preventDefault(); document.getElementById('ecocalc-h')?.scrollIntoView({ block: 'start' }) }} className="chip font-semibold hover:border-ink">More calculators: EcoCalc Studio</a>}
         </div>
       </PageHead>
       <Suspense fallback={<p className="text-ink-2">Loading the simulator…</p>}>
         <Comp />
       </Suspense>
+      {s.domain === 'engecon' && <EcoCalcWorkspaces />}
     </div>
   )
 }

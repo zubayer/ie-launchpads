@@ -106,6 +106,31 @@ for (const theme of ['light', 'dark']) {
     const problems = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map(v=>v.id))
     if (problems.length) throw new Error('Opened mobile studio accessibility: ' + problems.join(', '))
   } catch (e) { failures++; console.log('✗ ['+theme+'] topic studio interaction: '+e.message) }
+  // EcoCalc Studio links (owner decision 2026-12-24): engineering economics topics and labs link out, in a new tab.
+  try {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(BASE + '#/c/engecon.irr')
+    const card = page.getByRole('complementary', { name: 'Full calculator in EcoCalc Studio' })
+    await card.waitFor({ timeout: 5000 })
+    const a = card.getByRole('link', { name: /Open in EcoCalc/ })
+    const [href, target, rel] = await Promise.all([a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')])
+    if (href !== 'https://ecocalc-jkqo.vercel.app/calculators/investment-irr') throw new Error('IRR card links to ' + href)
+    if (target !== '_blank' || !/noopener/.test(rel || '')) throw new Error('EcoCalc link must open a new tab with rel=noopener')
+    if (!(await page.locator('#sim').getByRole('link', { name: /Open in EcoCalc: Internal rate of return/ }).count())) throw new Error('no EcoCalc line under the IRR simulator')
+    await page.goto(BASE + '#/c/lean.takt-time')
+    await page.locator('#main h1').waitFor({ timeout: 5000 })
+    if (await page.getByRole('complementary', { name: 'Full calculator in EcoCalc Studio' }).count()) throw new Error('EcoCalc card shows on a non-economics topic')
+    await page.goto(BASE + '#/lab/engecon-toolkit')
+    const ws = page.getByRole('region', { name: 'Go further in EcoCalc Studio' })
+    await ws.waitFor({ timeout: 5000 })
+    const links = await ws.getByRole('link').evaluateAll((els) => els.map((e) => [e.getAttribute('href'), e.getAttribute('target')]))
+    if (links.length < 7 || links.some(([h, t]) => !h.startsWith('https://ecocalc-jkqo.vercel.app') || t !== '_blank')) throw new Error('toolkit EcoCalc links: ' + JSON.stringify(links))
+    await page.getByRole('link', { name: 'More calculators: EcoCalc Studio' }).click()
+    await page.waitForFunction(() => { const r = document.getElementById('ecocalc-h').getBoundingClientRect(); return r.top >= 50 && r.bottom <= innerHeight }, null, { timeout: 3000 }).catch(() => { throw new Error('the EcoCalc chip does not jump to the section') })
+    await page.addScriptTag({ content: axe })
+    const ev = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((x) => `${x.id} ${x.nodes[0]?.target}`))
+    if (ev.length) throw new Error('toolkit with EcoCalc section: ' + ev.join(', '))
+  } catch (e) { failures++; console.log('✗ ['+theme+'] EcoCalc links: '+e.message) }
   // Compare cards, full-term search, and mobile layout (both themes).
   try {
     await page.goto(BASE + '?comparison=1#/pairs')
